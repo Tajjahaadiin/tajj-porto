@@ -7,14 +7,14 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   renderer.setClearColor(0x100918);
   const camera = new OrthographicCamera(-1,1,1,-1,0,2);
   const scene = new Scene();
-  const uniforms = { clock:{value:0}, swirl:{value:0}, aspect:{value:1}, pointer:{value:[0,0]}, pulse:{value:0} };
+  const uniforms = { clock:{value:0}, swirl:{value:0}, aspect:{value:1}, pointer:{value:[0,0]} };
   const material = new ShaderMaterial({
     uniforms, depthWrite:false,
     vertexShader: `varying vec2 coord;
       void main(){coord=position.xy;gl_Position=vec4(position.xy,.99,1.);}`,
     fragmentShader: `
       varying vec2 coord;
-      uniform float clock, swirl, aspect, pulse;
+      uniform float clock, swirl, aspect;
       uniform vec2 pointer;
       float hash(vec2 p) {
         vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -41,7 +41,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
         vec2 p=coord*vec2(sqrt(aspect),1.);
         vec2 delta=coord-pointer;
         p+=delta*.26*exp(-4.*dot(delta,delta));
-        float turn=.65*swirl*sin(length(p)*3.-t)+.22*pulse;
+        float turn=.65*swirl*sin(length(p)*3.-t);
         p=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*p;
         vec2 flow=vec2(ink(p*1.55+vec2(.3,t)),ink(p*1.7-vec2(t,4.)))-.5;
         float pigment=ink(2.*p+3.7*flow-vec2(.2,t));
@@ -59,19 +59,18 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const ribbon = createRibbon();
   camera.position.z = 1;
   scene.add(ribbon);
-  return (time:number, swirl:number, x:number, y:number, pulse:number) => {
+  return (time:number, swirl:number, x:number, y:number) => {
     ribbon.material.uniforms.phase.value = time;
     uniforms.swirl.value = swirl;
     uniforms.pointer.value[0] = x;
     uniforms.pointer.value[1] = y;
-    uniforms.pulse.value = pulse;
     uniforms.aspect.value = canvas.clientWidth/canvas.clientHeight;
     const scale = Math.min(devicePixelRatio,2,Math.sqrt(1200000/(canvas.clientWidth*canvas.clientHeight)));
     const w = Math.round(canvas.clientWidth*scale), h = Math.round(canvas.clientHeight*scale);
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w,h,false);
 
     uniforms.clock.value = time;
-    const size = map.clientWidth * (.52 + pulse*.045);
+    const size = map.clientWidth * 0.52;
     camera.setViewOffset(w,h,0,Math.round((canvas.clientHeight/2 - (map.offsetTop+map.clientHeight/2))*scale),w,h);
     camera.left = -canvas.clientWidth;
     camera.right = canvas.clientWidth;

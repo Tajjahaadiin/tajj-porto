@@ -4,7 +4,6 @@ const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
 const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let impulse = 0;
 let active: HTMLAnchorElement | undefined;
 function hidePreview() {
   active?.querySelector('span')?.setAttribute('hidden','');
@@ -36,7 +35,6 @@ links.forEach((link, index) => {
   function showPreview() {
     hidePreview();
     active = link;
-    impulse = 1;
     tip.hidden = false;
     tip.style.left = '0px';
     const rect = link.getBoundingClientRect();
@@ -71,7 +69,7 @@ async function start() {
     py = 1-2*(e.clientY-rect.top)/rect.height;
   };
   cover.onpointerleave = () => { px = py = 0; };
-  function paint() { draw(time,vortex,x,y,impulse); }
+  function paint() { draw(time,vortex,x,y); }
   function render(now: number) {
     if (now - last >= 32) {
       const dt = last ? (now-last) / 1000 : 0;
@@ -81,7 +79,6 @@ async function start() {
       y += (py-y)*.14;
       // One continuous 30s loop, with zero velocity at both extremes.
       vortex = .5 - .5 * Math.cos(Math.PI * time / phaseSeconds);
-      impulse *= .93;
       paint();
     }
     frame = requestAnimationFrame(render);
