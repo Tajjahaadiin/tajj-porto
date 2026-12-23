@@ -4,55 +4,50 @@ const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
 const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const tagline = document.querySelector<HTMLElement>('#tagline')!;
-const visit = document.querySelector<HTMLAnchorElement>('#visit')!;
-const detail = document.querySelector<HTMLElement>('#detail')!;
-const back = document.querySelector<HTMLButtonElement>('#back')!;
-let active: HTMLButtonElement | undefined;
 let impulse = 0;
-function closeDetail() {
-  detail.hidden = true;
-  tagline.hidden = false;
-  active?.setAttribute('aria-expanded','false');
-  active?.focus();
+let active: HTMLAnchorElement | undefined;
+function hidePreview() {
+  active?.querySelector('span')?.setAttribute('hidden','');
   active = undefined;
 }
-back.onclick = closeDetail;
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (dock.open) {
     dock.open = false;
     dock.querySelector('summary')!.focus();
-  } else if (active) closeDetail();
+  } else hidePreview();
 });
 document.addEventListener('click', e => {
   if (!(e.target instanceof Element)) return;
   if (dock.open && (!dock.contains(e.target) || e.target.closest('a'))) dock.open = false;
-  if (e.target.closest('.dock a[href="#home"]') && active) closeDetail();
+  hidePreview();
 });
-// Native anchors still reach the complete text when JavaScript is unavailable.
-for (const link of document.querySelectorAll<HTMLAnchorElement>('.map > a[data-copy]')) {
-  const copy = link.dataset.copy!;
-  const node = document.createElement('button');
-  node.textContent = link.textContent;
-  node.setAttribute('aria-controls','detail');
-  node.setAttribute('aria-expanded','false');
-  link.replaceWith(node);
-  node.onclick = () => {
-    if (node === active) return closeDetail();
-    active?.setAttribute('aria-expanded','false');
-    active = node;
-    node.setAttribute('aria-expanded','true');
-    detail.querySelector('p')!.textContent = copy;
-    detail.querySelector('strong')!.textContent = node.textContent;
-    visit.href = link.hash;
-    visit.textContent = link.dataset.action + ' ↓';
-    tagline.hidden = true;
-    detail.hidden = false;
-    if (node.matches(':focus-visible')) visit.focus({preventScroll:true});
+
+const links = document.querySelectorAll<HTMLAnchorElement>('.map > a[data-copy]');
+links.forEach((link, index) => {
+  const tip = document.createElement('span');
+  tip.id = 'preview-' + index;
+  tip.setAttribute('role','tooltip');
+  tip.textContent = link.dataset.copy!;
+  tip.hidden = true;
+  link.setAttribute('aria-label',link.textContent!);
+  link.setAttribute('aria-describedby',tip.id);
+  link.append(tip);
+  function showPreview() {
+    hidePreview();
+    active = link;
     impulse = 1;
-  };
-}
+    tip.hidden = false;
+    tip.style.left = '0px';
+    const rect = link.getBoundingClientRect();
+    const left = Math.min(innerWidth - tip.offsetWidth - 12, Math.max(12,rect.left+(rect.width-tip.offsetWidth)/2));
+    tip.style.left = (left-rect.left)+'px';
+  }
+  link.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(); };
+  link.onfocus = () => { if (link.matches(':focus-visible')) showPreview(); };
+  link.onpointerleave = link.onblur = () => { if (active === link) hidePreview(); };
+});
+window.addEventListener('resize',hidePreview);
 
 const reader = document.querySelector<HTMLButtonElement>('#reader')!;
 let reading = false;
