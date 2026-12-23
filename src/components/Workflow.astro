@@ -10,7 +10,7 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
     <div class="lead">
       <Chapter number="01" label="Full-stack development" />
       <h2 class="room-title" id="web-title"><span class="word">Web</span>
-        <img class="ornament burst" src="/studio/spark.webp" width="238" height="240" loading="lazy" alt="" />
+        <img class="ornament plane" src="/studio/plane.svg" width="100" height="84" loading="lazy" alt="" />
         <br/><em class="word">systems.</em></h2>
       <p class="intro-copy">I built approval workflows and automated HR reports. Try changing the length of a leave request, then follow it through two reviews.</p>
     </div>
@@ -66,8 +66,7 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   .office {position:absolute;inset:-14% -8%;width:116%;height:128%;max-width:none;object-fit:cover;object-position:62% 50%}
   .scene::after {content:'';z-index:0;background:linear-gradient(0deg,#f6efe0,transparent 28%),linear-gradient(90deg,#f6efe0 4%,#f6efe0f5 27%,#f6efe0cb 41%,transparent 69%)}
   .lead {padding:clamp(4rem,7vw,7rem) var(--gutter) 9rem}
-  .burst {display:inline-block;width:.73em;vertical-align:top;rotate:-15deg;filter:drop-shadow(0 .06em .06em #a92f1628)}
-  .lead:hover .burst {rotate:25deg}
+  .plane {display:inline-block;width:.84em;vertical-align:top;filter:drop-shadow(0 .06em .06em #a92f1633)}
   .intro-copy {max-width:min(39vw,27rem)}
   article {position:relative;width:min(88%,1240px);margin:-5rem auto 0;background:var(--paper);border-radius:26px;box-shadow:0 20px 50px #742c1612,0 3px 0 #64351624;overflow:hidden}
   .bar,.history,.person,.actions,dl,.history ol,.bar small {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
@@ -133,7 +132,8 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
     dt {font-size:.82rem}
   }
   @media(prefers-reduced-motion:no-preference){
-    .burst {transition:rotate var(--transition,0s)}
+    .plane {transition:transform var(--transition,0s)}
+    :global(html:not(.reading) body:not(:has(.cover.paused))) .lead:hover .plane {transform:translate(10%,-9%) rotate(-6deg)}
     :global(html:not(.reading) body:not(:has(.cover.paused))) .office {translate:calc(var(--dx,0px)*var(--depth)) calc(var(--dy,0px)*var(--depth));transition:translate .15s ease-out}
     .office:nth-child(1){--depth:1}
     .office:nth-child(2){--depth:.25}
