@@ -2,7 +2,7 @@ import { Points, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGL
 
 export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context });
-  renderer.setClearColor(0x030507);
+  renderer.setClearColor(0x100918);
   const camera = new OrthographicCamera(-1,1,1,-1,0,2);
   const scene = new Scene();
   const uniforms = { clock:{value:0}, scale:{value:1}, swirl:{value:0}, aspect:{value:1}, pointer:{value:[0,0]}, pulse:{value:0} };
@@ -35,7 +35,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
       varying float light;
       void main(){
         float d = length(gl_PointCoord-.5);
-        gl_FragColor = vec4(mix(vec3(.42,.66,1.),vec3(.68,1.,.92),light), light*(1.-smoothstep(.22,.5,d)));
+        gl_FragColor = vec4(mix(vec3(.72,.29,.83),vec3(1.,.67,.36),light), light*(1.-smoothstep(.22,.5,d)));
       }`
   });
   const field = new Points(new PlaneGeometry(2.2,2.6,canvas.clientWidth < 600 ? 65 : 180,144).setIndex(null), material);
