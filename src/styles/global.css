@@ -1,11 +1,9 @@
 @import "tailwindcss" source("../");
 body { color:#fff2da; background:#100918; font:500 1.125rem/1.5 'Space Grotesk Variable',sans-serif; }
 [hidden] {display:none!important}
-.cover { display:grid; place-items:center; min-height:100svh; padding:64px 0; position:relative; isolation:isolate; background:radial-gradient(#75435c 1px,transparent 1px) center/14px 14px; }
+.cover { display:grid; place-items:center; min-height:100svh; padding:64px 0; position:relative; isolation:isolate; background:radial-gradient(ellipse at 0 90%,#702842,transparent 52%),radial-gradient(ellipse at 100% 25%,#502043,transparent 50%); }
 canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
 .map { width:min(96vw,82svh,840px); min-width:min(96vw,380px); aspect-ratio:1; position:relative; container-type:inline-size; }
-.map::before,.map::after { content:''; position:absolute; inset:9% 14%; border-radius:50%; border:1px solid #ffba8799; transform:rotate(28deg); pointer-events:none; }
-.map::after { inset:24% 8%; transform:rotate(-34deg); border-style:dashed; border-color:#ffa59d70; z-index:-1; }
 .core { position:absolute; border-radius:50%; display:grid; place-items:center; text-align:center; }
 .core { inset:23%; padding:4%; color:#321029; background:radial-gradient(circle at 34% 22%,#fff6c0,#ffb868 44%,#fc6b65 73%,#952665 95%); box-shadow:inset -.8cqw -1cqw 3cqw #92225866,0 0 6cqw #ff695448; outline:1px solid #ffd1958c; outline-offset:1cqw; }
 canvas:not([hidden]) + .map .core {
@@ -62,18 +60,15 @@ button {cursor:pointer}
 .dock summary {
   display:grid; place-items:center; width:56px; height:56px;
   cursor:pointer; border-radius:50%; list-style:none;
-  background:radial-gradient(ellipse at 30% 8%,#ffffff59,transparent 47%),
-    linear-gradient(145deg,#ffdfd822,#ffffff08 55%,#ff987731);
-  -webkit-backdrop-filter:blur(6px) saturate(190%);
-  backdrop-filter:blur(6px) saturate(190%);
-  border:1px solid #ffffff54;
-  border-color:#fff9eeae #ffffff42 #ffcab287 #ffffff60;
-  box-shadow:inset 1px 2px 3px #ffffff38,inset -1px -2px 5px #ffab9233,0 6px 20px #09031055;
+  background:rgb(255 255 255 / 3%);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+  border:1px solid rgb(255 255 255 / 32%);
 }
 .dock summary:hover,.dock[open] summary { border-color:#ffdec5; }
 .dock summary:focus-visible { outline:2px solid #ffbf84; outline-offset:4px; }
 .dock summary::-webkit-details-marker { display:none; }
-.dock span { width:21px; display:grid; gap:5px; filter:drop-shadow(0 1px 2px #100918); }
+.dock span { width:21px; display:grid; gap:5px;  }
 .dock span::before,.dock span::after { content:''; height:2px; background:#fff5e7; border-radius:2px; }
 .dock[open] span::before { transform:translateY(3.5px) rotate(45deg); }
 .dock[open] span::after { transform:translateY(-3.5px) rotate(-45deg); }

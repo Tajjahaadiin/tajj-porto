@@ -1,4 +1,4 @@
-import { Points, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer } from 'three';
+import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer } from 'three';
 
 import { createRibbon } from './ribbon';
 
@@ -7,40 +7,53 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   renderer.setClearColor(0x100918);
   const camera = new OrthographicCamera(-1,1,1,-1,0,2);
   const scene = new Scene();
-  const uniforms = { clock:{value:0}, scale:{value:1}, swirl:{value:0}, aspect:{value:1}, pointer:{value:[0,0]}, pulse:{value:0} };
+  const uniforms = { clock:{value:0}, swirl:{value:0}, aspect:{value:1}, pointer:{value:[0,0]}, pulse:{value:0} };
   const material = new ShaderMaterial({
-    uniforms, transparent:true, depthWrite:false,
-    vertexShader: `
-      uniform float clock, scale, swirl, aspect, pulse;
-      uniform vec2 pointer;
-      varying float light;
-      void main(){
-        float t = clock*.53;
-        vec2 p = position.xy;
-        float crest = sin(4.*p.x + 3.*p.y + t) + .55*cos(p.y*6. - 2.*p.x - t);
-        p.y += .16*crest;
-        p.x += .035*cos(p.y*5.+t);
-        vec2 ratio = vec2(aspect,1.);
-        vec2 q = p*ratio;
-        float r = length(q);
-        float a = swirl*(2.3*sin(t*.45+r*2.)/(1.+r));
-        q = mat2(cos(a),-sin(a),sin(a),cos(a))*q;
-        vec2 delta = q-pointer*ratio;
-        q += delta*.65*exp(-9.*dot(delta,delta));
-        float ripple = exp(-55.*pow(abs(r-2.*(1.-pulse)),2.))*pulse;
-        p = q*(1.+.12*ripple)/ratio;
-        light = .46+.27*crest+.55*ripple+.13*sin(13.*r-t*2.);
-        gl_Position = vec4(p,.9,1.);
-        gl_PointSize = scale*(1.4+1.6*light);
-      }`,
+    uniforms, depthWrite:false,
+    vertexShader: `varying vec2 coord;
+      void main(){coord=position.xy;gl_Position=vec4(position.xy,.99,1.);}`,
     fragmentShader: `
-      varying float light;
+      varying vec2 coord;
+      uniform float clock, swirl, aspect, pulse;
+      uniform vec2 pointer;
+      float hash(vec2 p) {
+        vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float noise(vec2 p){
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+                   mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+      }
+      float ink(vec2 p){
+        float v=0., weight=.52;
+        for(int i=0;i<5;i++){
+          v+=weight*noise(p);
+          p=mat2(1.62,1.23,-1.23,1.62)*p+7.1;
+          weight*=.5;
+        }
+        return v;
+      }
       void main(){
-        float d = length(gl_PointCoord-.5);
-        gl_FragColor = vec4(mix(vec3(.72,.29,.83),vec3(1.,.67,.36),light), light*(1.-smoothstep(.22,.5,d)));
+        float t=clock*.095;
+        vec2 p=coord*vec2(sqrt(aspect),1.);
+        vec2 delta=coord-pointer;
+        p+=delta*.26*exp(-4.*dot(delta,delta));
+        float turn=.65*swirl*sin(length(p)*3.-t)+.22*pulse;
+        p=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*p;
+        vec2 flow=vec2(ink(p*1.55+vec2(.3,t)),ink(p*1.7-vec2(t,4.)))-.5;
+        float pigment=ink(2.*p+3.7*flow-vec2(.2,t));
+        float veil=sin(12.*pigment+3.*flow.x);
+        float edge=smoothstep(.25,1.,length(coord*vec2(1.15,.83)));
+        vec3 dye=mix(vec3(.83,.17,.52),vec3(1.,.51,.19),smoothstep(-.6,.65,p.x-p.y+flow.y));
+        float density=smoothstep(.26,.85,pigment)*(.47+.28*veil+.2*pow(abs(veil),16.));
+        vec3 color=vec3(.047,.019,.075)+edge*dye*density;
+        gl_FragColor=vec4(color,1.);
       }`
   });
-  const field = new Points(new PlaneGeometry(2.2,2.6,canvas.clientWidth < 600 ? 65 : 180,144).setIndex(null), material);
+  const field = new Mesh(new PlaneGeometry(2,2),material);
   scene.add(field);
   const map = document.querySelector<HTMLElement>('.map')!;
   const ribbon = createRibbon();
@@ -52,10 +65,10 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     uniforms.pointer.value[1] = y;
     uniforms.pulse.value = pulse;
     uniforms.aspect.value = canvas.clientWidth/canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio,2,1800/canvas.clientWidth);
+    const scale = Math.min(devicePixelRatio,2,Math.sqrt(1200000/(canvas.clientWidth*canvas.clientHeight)));
     const w = Math.round(canvas.clientWidth*scale), h = Math.round(canvas.clientHeight*scale);
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w,h,false);
-    uniforms.scale.value = scale;
+
     uniforms.clock.value = time;
     const size = map.clientWidth * (.52 + pulse*.045);
     camera.left = -canvas.clientWidth;
