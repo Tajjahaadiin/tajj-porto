@@ -1,9 +1,44 @@
 const cover = document.querySelector<HTMLElement>('.cover')!;
 const canvas = document.querySelector('canvas')!;
-
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
+const mode = document.querySelector<HTMLButtonElement>('#mode')!;
+const controls = document.querySelector<HTMLElement>('.controls')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
+const identity = document.querySelector<HTMLElement>('#identity')!;
+const detail = document.querySelector<HTMLElement>('#detail')!;
+const back = document.querySelector<HTMLButtonElement>('#back')!;
+let active: HTMLButtonElement | undefined;
+let impulse = 0;
+function closeDetail() {
+  detail.hidden = true;
+  identity.hidden = false;
+  active?.setAttribute('aria-expanded','false');
+  active?.focus();
+  active = undefined;
+}
+back.onclick = closeDetail;
+document.addEventListener('keydown', e => {
+  if (active && e.key === 'Escape') closeDetail();
+});
+// Native anchors still reach the complete text when JavaScript is unavailable.
+for (const link of document.querySelectorAll<HTMLAnchorElement>('.map a[href^="#"]')) {
+  const copy = document.querySelector(link.hash + ' p')!.textContent;
+  const node = document.createElement('button');
+  node.textContent = link.textContent;
+  node.setAttribute('aria-controls','detail');
+  node.setAttribute('aria-expanded','false');
+  link.replaceWith(node);
+  node.onclick = () => {
+    if (node === active) return closeDetail();
+    active?.setAttribute('aria-expanded','false');
+    active = node;
+    node.setAttribute('aria-expanded','true');
+    detail.querySelector('p')!.textContent = copy;
+    identity.hidden = true;
+    detail.hidden = false;
+    impulse = 1;
+  };
+}
 
 async function start() {
   const gl = canvas.getContext('webgl2');
@@ -11,19 +46,36 @@ async function start() {
   const { createField } = await import('./waves');
   const draw = createField(canvas, gl);
   let visible = false, paused = false, frame = 0, last = 0, time = 0;
+  let vortex = 0, target = 0, x = 0, y = 0, px = 0, py = 0;
+  cover.onpointermove = e => {
+    const rect = cover.getBoundingClientRect();
+    px = 2*(e.clientX-rect.left)/rect.width-1;
+    py = 1-2*(e.clientY-rect.top)/rect.height;
+  };
+  cover.onpointerleave = () => { px = py = 0; };
   function render(now: number) {
     if (now - last >= 32) {
-      time += Math.min(60, now-last) / 1000;
+      const dt = Math.min(60, now-last) / 1000;
+      time += dt;
       last = now;
-      draw(time);
+      x += (px-x)*.14;
+      y += (py-y)*.14;
+      vortex += (target-vortex)*.11;
+      impulse *= .93;
+      draw(time,vortex,x,y,impulse);
     }
     frame = requestAnimationFrame(render);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    canvas.hidden = pause.hidden = reduced.matches || gl!.isContextLost();
+    canvas.hidden = controls.hidden = reduced.matches || gl!.isContextLost();
     if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
+  mode.onclick = () => {
+    target = 1-target;
+    mode.setAttribute('aria-pressed',String(!!target));
+    if (paused) draw(time,vortex=target,x,y,0);
+  };
   pause.onclick = () => {
     paused = !paused;
     pause.textContent = paused ? 'Play motion' : 'Pause motion';
@@ -35,4 +87,6 @@ async function start() {
   canvas.addEventListener('webglcontextlost',sync);
   canvas.addEventListener('webglcontextrestored',sync);
 }
-if (!reduced.matches) start().catch(() => { canvas.hidden = pause.hidden = true; });
+function init() { start().catch(() => { canvas.hidden = controls.hidden = true; }); }
+if (reduced.matches) reduced.addEventListener('change',init,{once:true});
+else init();
