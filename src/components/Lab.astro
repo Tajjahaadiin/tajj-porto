@@ -1,59 +1,70 @@
 ---
-import { plot } from '../studies';
-import source from '../studies.ts?raw';
-const studies = [
-  {id:'terrain', name:'Wave Land', parameter:'Phase', desc:'A ripple travels across a 21 × 21 grid. Each point rises and falls according to its distance from the centre.', fn:'terrain'},
-  {id:'knot', name:'Knot Theory', parameter:'Rotation', desc:'Follow a trefoil through 240 samples. Eighteen slightly different projections turn one curve into a ribbon.', fn:'knot'},
-  {id:'glyph', name:'Pixel Type', parameter:'Phase', desc:'A seven-row bitmap becomes a relief. Each cell of the letter T splits into sixteen smaller marks.', fn:'glyphDepth'},
-];
+const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], character:['Scout','Artist','DJ']};
 ---
 <section id="lab" aria-labelledby="lab-title">
-  <div class="heading"><span>03 / Creative Lab</span><span>Plotter &nbsp; 01—03</span></div>
-  <h2 id="lab-title">Math in motion<span>.</span></h2>
-  <div class="studies">
-    {studies.map(({id,name,parameter,desc,fn},i)=> (
-      <article id={id}>
-        <h3><small>0{i+1}</small>{name}</h3>
-        <svg role="img" aria-label={desc} viewBox="0 0 600 360"><path d={plot(id,0)} fill="none" stroke="currentColor" stroke-width={i===1?1.6:2}/></svg>
-        <p>{desc}</p>
-        <div class="tool" hidden>
-          <label for={'phase-'+id}>{parameter}</label><output for={'phase-'+id}>0°</output>
-          <input id={'phase-'+id} type="range" min="0" max="360" value="0" />
-          <button>Reset</button>
-        </div>
-        <details><summary>View function</summary><pre><code>{source.slice(source.indexOf('function '+fn+'(')).split('\n}')[0]+'\n}'}</code></pre></details>
-      </article>
-    ))}
+  <small>03 / Creative Lab</small>
+  <h2 id="lab-title">Booth <em>studio.</em></h2>
+  <p>Style the scene here. Your changes appear in the playground above.</p>
+  <div class="studio" hidden>
+    <div class="display"><canvas aria-label="3D preview of your booth and visitor"></canvas></div>
+    <form>
+      {Object.entries(groups).map(([key,choices])=><fieldset>
+        <legend>{key}</legend>
+        {choices.map((choice,i)=><label><input type="radio" name={key} value={choice} checked={i===0}/>{choice}</label>)}
+      </fieldset>)}
+      <label class="color">Booth color <input type="color" name="color" value="#185293"/></label>
+      <a href="#space">Try in playground ↑</a>
+    </form>
   </div>
+  <p class="fallback">The 3D studio needs JavaScript and WebGL 2.</p>
 </section>
-<script>
-  import { plot } from '../studies';
-  for (const study of document.querySelectorAll<HTMLElement>('#lab article')) {
-    const input = study.querySelector('input')!;
-    const update = () => {
-      study.querySelector('path')!.setAttribute('d',plot(study.id,input.valueAsNumber));
-      study.querySelector('output')!.value = input.value + '°';
-    };
-    input.oninput = update;
-    study.querySelector('button')!.onclick = () => { input.value = '0'; update(); };
-    study.querySelector<HTMLElement>('.tool')!.hidden = false;
-  }
-</script>
 <style>
-  section { padding: 7vw 6vw; background:#171221; color:#fff2da; }
-  .heading,h3 { display:flex; align-items:center; gap:1rem; }
-  .heading { justify-content:space-between; text-transform:uppercase; font:14px monospace; }
-  h2 { font:800 clamp(52px,10vw,190px)/.94 'Archivo Variable'; letter-spacing:-.075em; margin:4vw 0 6vw; }
-  h2 span,small,.heading { color:#faae7b; }
-  .studies { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  article { --ink:#ffb983; min-width:0; border:1px solid #594157; padding:2vw; }
-  article:nth-child(2){--ink:#f494ca} article:nth-child(3){--ink:#d0adff}
-  h3 { font-size:clamp(21px,2vw,42px); letter-spacing:-.04em; } small {font:14px monospace}
-  svg {width:100%; color:var(--ink); margin:1rem 0; background:radial-gradient(#554256 1px,transparent 1px) 0 0/12px 12px;}
-  p {font-size:1rem; min-height:7.5em;}
-  .tool { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 1rem; border-top:1px solid #594157; padding:1rem 0; }
-  input { width:100%; min-width:0; height:44px; accent-color:var(--ink); cursor:pointer; }
-  output,button,summary {color:var(--ink);font:14px/44px monospace; cursor:pointer;}
-  pre {white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px;}
-  @media(max-width:900px){.studies{grid-template-columns:100%}article{padding:6vw}p{min-height:0;margin-bottom:1rem}section{padding-block:4rem}.heading{font-size:12px}}
+  section {background:#26142e;padding:clamp(4rem,7vw,8rem) 6vw;color:#fff2de}
+  small,legend {font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#ffbf87}
+  h2 {font:760 clamp(3rem,8vw,8rem)/.95 'Archivo Variable',sans-serif;letter-spacing:-.065em;margin:1.5rem 0}
+  em {color:#ff9380;font-style:normal}
+  .studio {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:4vw;margin-top:2rem;align-items:center}
+  .display {background:white;border-radius:28px;overflow:hidden}
+  canvas {display:block;width:100%;height:clamp(360px,37vw,570px)}
+  form {display:grid;gap:1.2rem;font-size:1rem}
+  fieldset {display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  legend {margin-bottom:8px}
+  label,a {display:inline-flex;align-items:center;border-radius:14px;min-height:44px;padding:0 14px;background:#422a4b;cursor:pointer}
+  label:has(:checked),a {background:#ffbd80;color:#29142e;font-weight:700}
+  label:has(:focus-visible) {outline:2px solid white;outline-offset:3px}
+  input[type=radio] {position:absolute;opacity:0;width:1px}
+  .color {justify-content:space-between;min-height:54px}
+  input[type=color] {width:70px;height:36px;cursor:pointer}
+  a {justify-content:center;min-height:50px}
+  @media(max-width:800px){.studio {grid-template-columns:100%;gap:22px}canvas {height:clamp(240px,72vw,390px)} label {padding:0 10px}form {gap:12px}}
 </style>
+<script>
+  import { studio, studioEvents } from '../studio';
+  const lab=document.querySelector<HTMLElement>('#lab')!;
+  const panel=lab.querySelector<HTMLElement>('.studio')!;
+  const canvas=lab.querySelector('canvas')!;
+  const fallback=lab.querySelector<HTMLElement>('.fallback')!;
+  async function init() {
+    const gl=canvas.getContext('webgl2',{antialias:true});
+    if(!gl) return;
+    const {createBooth}=await import('../booth');
+    const draw=createBooth(canvas,gl,true);
+    const preview=()=>draw(-1,3,Math.PI-.35,0,0);
+    panel.hidden=false;
+    fallback.hidden=true;
+    new ResizeObserver(preview).observe(canvas);
+    canvas.addEventListener('webglcontextrestored',preview);
+    lab.querySelector('form')!.oninput=event=>{
+      const input=event.target as HTMLInputElement;
+      studio[input.name as keyof typeof studio]=input.value;
+      preview();
+      studioEvents.dispatchEvent(new Event('change'));
+    };
+    preview();
+  }
+  new IntersectionObserver(([entry], observer)=>{
+    if(!entry.isIntersecting) return;
+    observer.disconnect();
+    init().catch(()=>{panel.hidden=true;fallback.hidden=false;});
+  },{rootMargin:'250px'}).observe(lab);
+</script>

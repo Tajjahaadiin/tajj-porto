@@ -24,6 +24,7 @@
     </dialog>
   </header>
   <div class="stage" hidden>
+    <div class="focus-note" aria-hidden="true"><span>Click or tap the scene to focus</span><strong>Focused · WASD / arrow keys</strong></div>
     <canvas tabindex="0" aria-label="Walk to the yellow booth marker" aria-describedby="walk-help"></canvas>
     <div class="pad">
       {['Left','Forward','Back','Right'].map((label,i) => <button aria-label={label} data-move={['a','w','s','d'][i]}>{['←','↑','↓','→'][i]}</button>)}
@@ -41,7 +42,11 @@
   [role=status] {color:#9f1758;font-weight:700;margin-top:1rem;min-height:3em}
   .stage {min-width:0}
   canvas {display:block;width:100%;height:clamp(340px,41vw,620px);cursor:pointer;border-radius:16px}
-  canvas:focus-visible {outline:2px dashed #bb3869}
+  .focus-note {text-align:center;font-size:.95rem;font-weight:700;color:#923510;margin-bottom:.9rem}
+  .focus-note strong,.stage:has(canvas:focus) .focus-note span {display:none}
+  .stage:has(canvas:focus) strong {display:inline;color:#176451}
+  canvas {outline:2px dashed #df742f;outline-offset:3px}
+  canvas:focus {outline:3px solid #176451;box-shadow:0 0 0 9px #17645118}
   .pad {display:flex;gap:6px;justify-content:center;margin:1rem 0}
   button {background:#f5eef4;border-radius:14px;min-width:44px;height:46px;font-weight:700;touch-action:none;user-select:none}
   button:is(:active,:hover) {background:#ffb269}
@@ -64,6 +69,8 @@
   :global(html.reading) .stage,:global(html.reading) .hint {display:none}
 </style>
 <script>
+  import {studioEvents} from '../studio';
+  studioEvents.addEventListener('change',()=>paint());
   const section = document.querySelector<HTMLElement>('#space')!;
   const stage = section.querySelector<HTMLElement>('.stage')!;
   const canvas = stage.querySelector('canvas')!;
@@ -179,6 +186,7 @@
     if(!frame) { last=performance.now(); move(.04); if(held.size) frame=requestAnimationFrame(tick); }
   }
   function release(key:string) { held.delete(key); if(!held.size) stop(); }
+  canvas.onpointerdown=()=>canvas.focus({preventScroll:true});
   canvas.onkeydown = e => {
     const key=e.key.toLowerCase();
     if(!directions.has(key) || e.altKey || e.metaKey || e.ctrlKey) return;
