@@ -131,7 +131,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     materials.get(coral)!.color.set(bun.visible ? 0xaf2975 : cap.visible ? coral : 0x007f85);
   }
   let previous='';
-  return (x:number,z:number,yaw:number,stride:number,lift:number) => {
+  return (x:number,z:number,yaw:number,stride:number,lift:number,orbit?:{angle:number; elevation:number}) => {
     const key=studio.booth+studio.color+studio.character+studio.decor;
     if(key!==previous){ customize(); previous=key; }
     const w=canvas.clientWidth, h=canvas.clientHeight;
@@ -140,8 +140,15 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     const width=Math.round(w*scale), height=Math.round(h*scale);
     if(canvas.width!==width || canvas.height!==height) renderer.setSize(width,height,false);
     camera.aspect=w/h;
-    camera.position.set(0,4.1,Math.max(10,4+7.5/camera.aspect));
-    camera.lookAt(0,1.3,1);
+    if (orbit) {
+      const radius = Math.max(12, 13/camera.aspect);
+      const horizontal = radius*Math.cos(orbit.elevation);
+      camera.position.set(horizontal*Math.sin(orbit.angle),1.6+radius*Math.sin(orbit.elevation),horizontal*Math.cos(orbit.angle));
+      camera.lookAt(0,1.6,0);
+    } else {
+      camera.position.set(0,4.1,Math.max(10,4+7.5/camera.aspect));
+      camera.lookAt(0,1.3,1);
+    }
     camera.updateProjectionMatrix();
     visitor.position.set(x,0,z);
     visitor.rotation.y=yaw;
