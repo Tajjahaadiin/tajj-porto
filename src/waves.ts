@@ -50,7 +50,9 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
         float edge=smoothstep(.25,1.,length(coord*vec2(1.15,.83)));
         vec3 dye=mix(vec3(.83,.17,.52),vec3(1.,.51,.19),smoothstep(-.6,.65,p.x-p.y+flow.y));
         float density=smoothstep(.26,.85,pigment)*(.47+.28*veil+.2*pow(abs(veil),16.));
-        vec3 color=vec3(.047,.019,.075)+edge*dye*density;
+        // Leave a plum midtone behind the objects and type, with warmer ink at the edges.
+        float wash = smoothstep(.35,1.2,length(coord*vec2(1.15,.85)));
+        vec3 color=vec3(.071,.032,.103)+edge*dye*(.042+density*(.31+.4*wash));
         // Sparse drifting pigment, one seeded grain per cell.
         if(quality > 0.) {
           vec2 cell = coord*vec2(aspect,1.)*6. + flow*.32 + vec2(t*.32,-t*.64);

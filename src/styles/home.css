@@ -1,0 +1,175 @@
+/* The map is also the camera's frame of reference. Keep its square independent
+   of the labels and the size of the currently hovered miniature. */
+.cover {
+  --foot:clamp(108px,16dvh,160px);
+  display:grid;place-items:center;min-height:100svh;min-height:100dvh;
+  padding-bottom:var(--foot);position:relative;isolation:isolate;overflow:clip;
+  background:radial-gradient(ellipse at 0 26%,#75204e,transparent 55%),
+    radial-gradient(ellipse at 100% 80%,#853836,transparent 50%),#140b1d;
+}
+.cover > canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cover::after {
+  content:'';position:absolute;inset:auto 0 0;height:14px;
+  pointer-events:none;background:linear-gradient(transparent,#f6efe0);
+}
+.map {
+  width:min(68vw,calc(100dvh - var(--foot)),900px);aspect-ratio:1;
+  position:relative;container-type:inline-size;
+}
+.map::before {
+  content:'';position:absolute;inset:9%;pointer-events:none;
+  background:url('/ribbon-static.svg') center/contain no-repeat;
+}
+canvas:not([hidden]) + .map::before {display:none}
+.core {
+  position:absolute;inset:21%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(ellipse,#110b1a 31%,#110b1ae0 50%,transparent 71%);
+  text-shadow:0 1px 6px #100918;
+}
+#identity h1 {
+  font:760 max(16px,6.2cqw)/1.01 'Archivo Variable',sans-serif;letter-spacing:-.05em;word-spacing:.07em;
+  font-kerning:normal;
+}
+#identity h1 span {display:block;transform-origin:50% 85%}
+#identity p {font-size:3.65cqw;margin-top:1.8cqw;font-weight:650;letter-spacing:-.035em;color:#ffbe82}
+.trails {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.trails path {
+  stroke:#ffcea4;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 8;
+  vector-effect:non-scaling-stroke;opacity:.53;
+}
+.tall-trails {display:none}
+.map:has(.glider:is(:hover,:focus-visible)) path:nth-child(1),
+.map:has(.enter:is(:hover,:focus-visible)) path:nth-child(2),
+.map:has(.camera:is(:hover,:focus-visible)) path:nth-child(3),
+.map:has(.chain:is(:hover,:focus-visible)) path:nth-child(4) {opacity:1;stroke:#ffb16e}
+.map > a {
+  --accent:#ffc77b;--roll:0deg;--size:18cqw;
+  display:grid;justify-items:center;gap:clamp(6px,1.4cqw,14px);
+  position:absolute;top:25%;left:-5%;translate:-50% -50%;
+  min-height:44px;white-space:nowrap;touch-action:manipulation;
+  border-radius:12px;outline-offset:6px;
+}
+.map .glider {--roll:-6deg;--size:19cqw}
+.map .enter {--roll:23deg;--accent:#ffab9b;--delay:-2s}
+.map .camera {--roll:-8deg;--delay:-3.5s}
+.map .chain {--roll:7deg;--size:15cqw;--accent:#ff9fbc;--delay:-1s}
+.map :is(.enter,.chain) {left:105%}
+.map :is(.camera,.chain) {top:73%}
+.miniature {
+  display:grid;place-items:center;width:var(--size);height:14.6cqw;
+  pointer-events:none;rotate:var(--roll);filter:drop-shadow(0 12px 9px #11051b70);
+}
+.miniature img {width:100%;user-select:none}
+.object-label {
+  display:flex;align-items:center;gap:.55em;text-shadow:0 1px 6px #14091c,0 1px 12px #14091c;
+  font-size:clamp(.94rem,2.85cqw,1.38rem);line-height:1.35;font-weight:650;letter-spacing:-.032em;
+}
+.object-label small {font-size:.7em;font-weight:700;letter-spacing:0;color:var(--accent)}
+.chain small {order:1;font-size:1em}
+.map > a:is(:hover,:focus-visible) .object-label {color:var(--accent);text-decoration:underline;text-underline-offset:.3em}
+.map > a:has([role=tooltip]:not([hidden])) {z-index:2}
+.map [role=tooltip] {
+  /* Keep each hint in the space between the identity and the viewport edge. */
+  position:absolute;top:calc(100% + var(--tip-gap,10px));
+  width:min(250px,50vw - 23cqw - 18px);padding:12px 15px;
+  white-space:normal;text-align:left;font-size:14px;line-height:1.45;
+  color:#fff2da;background:#1c0f22ed;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;
+  box-shadow:0 10px 30px #10081944;
+}
+.map [role=tooltip][data-above] {top:auto;bottom:calc(100% + var(--tip-gap,10px))}
+.map [role=tooltip]::before {content:'';position:absolute;left:var(--anchor);top:-5px;width:9px;height:9px;background:var(--accent);rotate:45deg}
+.map [role=tooltip][data-above]::before {top:auto;bottom:-5px}
+/* Bridge the gap so the hint stays open when the pointer crosses into it. */
+.map [role=tooltip]::after {content:'';position:absolute;inset:-12px 0 100%}
+.map [role=tooltip][data-above]::after {inset:100% 0 -12px}
+.intro {
+  position:absolute;bottom:clamp(1.35rem,4.8dvh,4rem);text-align:center;
+  font-size:clamp(1.15rem,1.75vw,1.75rem);letter-spacing:-.04em;line-height:1.2;
+}
+.intro p {text-shadow:0 2px 6px #0d0618,0 1px 18px #100918}
+.intro em {color:#ffbe82;font-style:normal;font-weight:650}
+.intro a {
+  margin-top:clamp(.8rem,2.35dvh,1.6rem);display:inline-flex;align-items:center;justify-content:center;
+  gap:.95em;padding:.75em 1.28em;min-height:44px;font-size:clamp(.96rem,1.15vw,1.12rem);
+  color:#2b122b;background:#fff2da;border-radius:100px;font-weight:700;letter-spacing:-.025em;
+}
+.intro a span {font-size:1.2em;line-height:1}
+.intro a:is(:hover,:focus-visible) {background:#ffbc81}
+.intro a:focus-visible {outline-color:#ffd491}
+
+/* On phones the objects sit above and below the sculpture, not against its rim. */
+@media (aspect-ratio < 1/1), (width < 520px) and (aspect-ratio < 6/5) {
+  .cover {--height:max(480px,100dvh);--foot:clamp(166px,23dvh,216px);min-height:var(--height)}
+  .map {width:min(100vw,calc((var(--height) - var(--foot)) * .69),780px)}
+  .map [role=tooltip] {width:min(250px,100vw - 28px)}
+  .wide-trails {display:none}
+  .tall-trails {display:inline}
+  .map > a {top:-4%;left:24%;gap:2cqw;--size:21cqw}
+  .map .chain {--size:17.5cqw}
+  .map :is(.enter,.chain) {left:76%}
+  .map :is(.camera,.chain) {top:104%}
+  .miniature {height:16.5cqw}
+  .object-label {font-size:clamp(.86rem,4cqw,1.25rem);gap:.4em}
+  #identity p {font-size:max(13px,3.8cqw)}
+  .intro {bottom:clamp(28px,7dvh,80px);font-size:clamp(1rem,min(5vw,3dvh),1.5rem)}
+  .intro em {display:block}
+  .intro a {margin-top:1em}
+}
+@media (width < 520px) and (aspect-ratio < 6/5) {
+  .cover {
+    --dock-space:calc(72px + env(safe-area-inset-bottom));
+    --foot:calc(var(--dock-space) + clamp(102px,16dvh,146px));
+  }
+  .intro {bottom:var(--dock-space)}
+  .intro a {margin-top:clamp(.5rem,1.9dvh,1rem)}
+  .trails path {stroke-width:1.2;stroke-dasharray:2 5}
+}
+@media (max-width:760px), (max-height:540px) {
+  .map [role=tooltip] {--tip-gap:7px;font-size:13px;line-height:1.25;padding:5px 8px}
+}
+@media (min-aspect-ratio:6/5) and (max-height:540px) {
+  .cover {--foot:86px}
+  .map {width:min(58vw,calc(100dvh - var(--foot)))}
+  .map > a {top:24%;left:-19%;--size:min(24cqw,14vw)}
+  .map :is(.enter,.chain) {left:119%}
+  .map :is(.camera,.chain) {top:76%}
+  .map .chain {--size:20cqw}
+  .map [role=tooltip] {max-width:80cqw}
+  .miniature {height:18cqw}
+  .object-label {font-size:.86rem;gap:.4em}
+  .intro {bottom:12px;font-size:1rem}
+  .intro a {margin-top:.45rem;font-size:.875rem;padding:.4em 1em}
+  .trails {display:none}
+  #identity p {font-size:max(11px,3.65cqw)}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .cover.entering #identity h1 span {animation:unfold .66s cubic-bezier(.21,.81,.2,1) backwards}
+  .cover.entering #identity h1 span + span {animation-delay:.09s}
+  .cover.entering .miniature img {animation:arrive .65s .15s cubic-bezier(.15,.73,.24,1.17) backwards}
+  .cover.entering :is(.camera,.chain) img {animation-delay:.26s}
+  .cover.entering .intro {animation:enter .55s .45s backwards}
+  @keyframes unfold {from {opacity:.25;transform:perspective(400px) rotateX(-38deg) translateY(.22em) scaleX(.85)}}
+  @keyframes arrive {from {opacity:0;transform:scale(.7) translateY(12px)}}
+  .live .miniature {animation:drift 5.6s ease-in-out var(--delay,0s) infinite alternate}
+  @keyframes drift {from {translate:0 -3%;rotate:calc(var(--roll) - 2deg)} to {translate:0 4%;rotate:calc(var(--roll) + 2deg)}}
+  .miniature img {transition:transform .3s ease-out}
+  .cover:not(.paused) .map > a:is(:hover,:focus-visible) img {
+    transform:perspective(400px) translateY(-6%) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) scale(1.12);
+  }
+  .map [role=tooltip] {animation:enter .2s ease-out}
+  .intro a span {transition:transform .2s}
+  .intro a:is(:hover,:focus-visible) span {transform:translateY(3px)}
+  @supports (animation-timeline:view()) {
+    html:not(.reading) .cover:not(.paused)::after {animation:dawn linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+    @keyframes dawn {to {height:18%}}
+  }
+}
+html.reading .cover {background:#100918;min-height:0;padding:6rem 6vw;gap:2rem}
+html.reading .map {display:flex;flex-wrap:wrap;gap:1rem 2rem;width:100%;min-width:0;aspect-ratio:auto}
+html.reading .core {position:static;display:block;place-items:start;width:100%;background:none;text-align:left;text-shadow:none}
+html.reading #identity h1 {font-size:clamp(1.65rem,6vw,3rem)}
+html.reading #identity p {font-size:clamp(1.2rem,4vw,2rem);margin-top:.5rem}
+html.reading .map > a {position:static;display:flex;translate:none;text-decoration:underline}
+html.reading .map::before,html.reading .miniature,html.reading .trails {display:none}
+html.reading .intro {position:static;justify-self:start;text-align:left;padding:0}

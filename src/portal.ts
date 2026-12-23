@@ -33,9 +33,12 @@ document.addEventListener('click', async event => {
   event.preventDefault();
   if (current) return;
 
-  const rect = link.getBoundingClientRect();
-  const x = event.detail ? event.clientX : rect.left + rect.width/2;
-  const y = event.detail ? event.clientY : rect.top + rect.height/2;
+  // Open from the selected object even when its caption was tapped.
+  const miniature = link.querySelector<HTMLImageElement>('.miniature img');
+  const rect = (miniature ?? link).getBoundingClientRect();
+  const usePointer = !miniature && event.detail !== 0;
+  const x = usePointer ? event.clientX : rect.left + rect.width/2;
+  const y = usePointer ? event.clientY : rect.top + rect.height/2;
   const radius = Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.25;
   const quick = !!link.closest('.dock') || matchMedia('(pointer:coarse)').matches;
   const duration = quick ? 260 : 450;
@@ -48,6 +51,25 @@ document.addEventListener('click', async event => {
   document.body.append(layer);
   const edge = (distance:number, phase:number) => ({clipPath:contour(x,y,radius*distance,phase)});
   try {
+    if (miniature?.naturalWidth) {
+      // Carry the miniature through the ink without extending the navigation time.
+      const token = miniature.cloneNode() as HTMLImageElement;
+      const center = link.closest('.map')!.getBoundingClientRect();
+      const dx = center.left + center.width/2 - x;
+      const dy = center.top + center.height/2 - y;
+      const lift = `translate(${dx}px, ${dy}px)`;
+      const angle = getComputedStyle(miniature.parentElement!).rotate;
+      Object.assign(token.style, {
+        position:'absolute', left:x+'px', top:y+'px', width:miniature.offsetWidth+'px',
+        translate:'-50% -50%',
+      });
+      layer.append(token);
+      token.animate([
+        {transform:'translate(0,0) rotate(' + angle + ') scale(1)'},
+        {transform:lift + ' rotate(0deg) scale(1.35)', opacity:1, offset:.5},
+        {transform:lift + ' rotate(0deg) scale(.5)', opacity:0},
+      ], {duration:duration*1.65, easing:'ease-in-out', fill:'forwards'});
+    }
     current = layer.animate([edge(0,0),edge(.42,1.3),edge(1,2)], {
       duration, easing:'cubic-bezier(.52,0,.33,1)', fill:'forwards',
     });

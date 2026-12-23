@@ -2,6 +2,7 @@
 import '@fontsource-variable/space-grotesk/index.css';
 import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
+import Home from '../components/Home.astro';
 import Workflow from '../components/Workflow.astro';
 import Exhibit from '../components/Exhibit.astro';
 import Lab from '../components/Lab.astro';
@@ -51,28 +52,7 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
       <button id="motion" hidden>Pause ambient motion</button>
     </nav>
   </details>
-  <div class="cover" id="home">
-    <canvas aria-hidden="true" hidden></canvas>
-    <nav class="map" aria-label="Portfolio">
-      <div class="core">
-        <div id="identity">
-          <h1>Tajjuddiin Auliya Ahaadiin</h1>
-          <p>Software Engineer</p>
-        </div>
-      </div>
-      <a href="#web" data-copy="I built HR approval workflows. Try reviewing a request, step by step.">Web systems</a>
-      <a href="#space" data-copy="Walk through a miniature 3D exhibition and browse the products at the booth.">Interactive 3D</a>
-      <a href="#lab" data-copy="Customize the 3D booth, choose a character and try your design in the playground.">Creative Lab</a>
-      <a href={contact} data-copy="Connect with me on LinkedIn to talk about a project or collaboration.">LinkedIn ↗</a>
-    </nav>
-    <div class="intro">
-      <div id="tagline">
-        <p>I don’t just build ideas. <em>I bring experiences to life.</em></p>
-        <a href="#web">Explore my experience <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
-
-  </div>
+  <Home contact={contact} />
   <script src="../motion.ts"></script>
   <main>
     <Workflow />

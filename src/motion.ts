@@ -24,9 +24,12 @@ new ResizeObserver(updateDock).observe(document.body);
 updateDock();
 const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reader = document.querySelector<HTMLButtonElement>('#reader')!;
+let reading = false;
+let paused = false;
 let active: HTMLAnchorElement | undefined;
 function hidePreview() {
-  active?.querySelector('span')?.setAttribute('hidden','');
+  active?.querySelector('[role=tooltip]')?.setAttribute('hidden','');
   active = undefined;
 }
 document.addEventListener('keydown', e => {
@@ -49,7 +52,6 @@ links.forEach((link, index) => {
   tip.setAttribute('role','tooltip');
   tip.textContent = link.dataset.copy!;
   tip.hidden = true;
-  link.setAttribute('aria-label',link.textContent!);
   link.setAttribute('aria-describedby',tip.id);
   link.append(tip);
   function showPreview() {
@@ -61,23 +63,21 @@ links.forEach((link, index) => {
     const left = Math.min(innerWidth - tip.offsetWidth - 12, Math.max(12,rect.left+(rect.width-tip.offsetWidth)/2));
     tip.style.left = (left-rect.left)+'px';
     tip.style.setProperty('--anchor', (rect.left + rect.width/2 - left - 5)+'px');
-    const fitsAbove = rect.top >= tip.offsetHeight + 8;
-    tip.toggleAttribute('data-above', fitsAbove && (index >= 2 || rect.bottom + tip.offsetHeight > innerHeight));
+    const fitsAbove = rect.top >= tip.offsetHeight + 12;
+    tip.toggleAttribute('data-above', fitsAbove && (index >= 2 || rect.bottom + tip.offsetHeight + 12 > innerHeight));
   }
   link.onpointermove = event => {
-    if (reduced.matches || event.pointerType === 'touch') return;
+    if (reduced.matches || reading || paused || event.pointerType === 'touch' || event.target === tip) return;
     const box = link.getBoundingClientRect();
-    link.style.setProperty('--magnet', (8*(event.clientX-box.left)/box.width-4)+'px');
+    link.style.setProperty('--tilt-x', (12 * ((event.clientX - box.left) / box.width - .5)) + 'deg');
+    link.style.setProperty('--tilt-y', (-14 * ((event.clientY - box.top) / box.height - .5)) + 'deg');
   };
-  link.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(); };
-  link.onfocus = () => { if (link.matches(':focus-visible')) showPreview(); };
+  link.onpointerenter = event => { if (!reading && event.pointerType !== 'touch') showPreview(); };
+  link.onfocus = () => { if (!reading && link.matches(':focus-visible')) showPreview(); };
   link.onpointerleave = link.onblur = () => { if (active === link) hidePreview(); };
 });
 window.addEventListener('resize',hidePreview);
 
-const reader = document.querySelector<HTMLButtonElement>('#reader')!;
-let reading = false;
-let paused = false;
 function updatePauseControl() { pause.hidden = reading || reduced.matches; }
 updatePauseControl();
 reduced.addEventListener('change',updatePauseControl);
@@ -95,15 +95,14 @@ reader.onclick = () => {
 };
 
 async function start() {
-  const entrance = document.documentElement.classList.contains('first-visit');
+  const entrance = document.documentElement.classList.contains('first-visit') && !reduced.matches && !paused && !reading;
   const gl = canvas.getContext('webgl2');
   if (!gl) return;
   const { createField } = await import('./waves');
   const draw = createField(canvas, gl, entrance);
-  if (entrance && !reduced.matches) {
+  if (entrance) {
     cover.classList.add('entering');
     window.setTimeout(() => cover.classList.remove('entering'), 1100);
-
   }
   let visible = false, frame = 0, last = 0, time = 0;
   let vortex = 0, x = 0, y = 0, px = 0, py = 0;
@@ -131,8 +130,11 @@ async function start() {
     cancelAnimationFrame(frame);
     last = 0;
     canvas.hidden = reading || reduced.matches || gl!.isContextLost();
-    if (!canvas.hidden && paused && visible && !document.hidden) paint();
-    if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
+    const onScreen = !canvas.hidden && visible && !document.hidden;
+    cover.classList.toggle('live', onScreen && !paused);
+    if (!onScreen) return;
+    if (paused) paint();
+    else frame = requestAnimationFrame(render);
   }
   reader.addEventListener('change',sync);
   new ResizeObserver(() => { if (!canvas.hidden && paused) paint(); }).observe(cover);

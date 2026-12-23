@@ -1,0 +1,60 @@
+---
+import '../styles/home.css';
+interface Props { contact: string }
+const { contact } = Astro.props;
+const shortcuts = [
+  {
+    href: '#web', label: 'Web systems', number: '01', image: 'glider', width: 335, height: 265,
+    hint: 'Review a leave request in two stages.',
+  },
+  {
+    href: '#space', label: 'Interactive 3D', number: '02', image: 'enter', width: 260, height: 191,
+    hint: 'Walk to the booth and browse products.',
+  },
+  {
+    href: '#lab', label: 'Creative Lab', number: '03', image: 'camera', width: 315, height: 232,
+    hint: 'Style a booth and save a postcard.',
+  },
+  {
+    href: contact, label: 'LinkedIn', number: '↗', image: 'chain', width: 323, height: 298,
+    hint: 'Tell me about your project on LinkedIn.',
+  },
+];
+---
+<div class="cover" id="home">
+  <canvas aria-hidden="true" hidden></canvas>
+  <nav class="map" aria-label="Portfolio">
+    <div class="core">
+      <div id="identity">
+        <h1><span>Tajjuddiin</span> <span>Auliya Ahaadiin</span></h1>
+        <p>Software Engineer</p>
+      </div>
+    </div>
+    <svg class="trails" viewBox="0 0 1000 1000" fill="none" aria-hidden="true">
+      <g class="wide-trails">
+        <path d="M206 409C107 437 44 405 87 343C128 284 183 403 123 377Q87 364 36 244"/>
+        <path d="M811 367C902 362 862 225 964 218L1000 218"/>
+        <path d="M189 589C89 599 170 704 80 704L5 704"/>
+        <path d="M788 625C915 568 868 783 942 751C1004 719 861 668 1025 688"/>
+      </g>
+      <g class="tall-trails">
+        <path d="M387 203C301 169 170 279 142 173C127 101 245 154 183 185Q138 205 213 102"/>
+        <path d="M621 194C716 183 671 105 769 102"/>
+        <path d="M365 791C264 770 335 935 231 939"/>
+        <path d="M643 785C777 747 857 775 845 841C831 916 742 793 824 820Q878 853 776 954"/>
+      </g>
+    </svg>
+    {shortcuts.map(({href, label, image, number, width, height, hint}) => (
+      <a href={href} class={image} aria-label={label} data-copy={hint}>
+        <div class="miniature" aria-hidden="true">
+          <img src={`/studio/${image}.webp`} alt="" width={width} height={height} draggable="false" />
+        </div>
+        <div class="object-label"><small aria-hidden="true">{number}</small>{label}</div>
+      </a>
+    ))}
+  </nav>
+  <div class="intro" id="tagline">
+    <p>I don’t just build ideas. <em>I bring experiences to life.</em></p>
+    <a href="#web">Explore my experience <span aria-hidden="true">↓</span></a>
+  </div>
+</div>
