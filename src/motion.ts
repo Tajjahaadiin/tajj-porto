@@ -30,8 +30,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('.dock a[href="#home"]') && active) closeDetail();
 });
 // Native anchors still reach the complete text when JavaScript is unavailable.
-for (const link of document.querySelectorAll<HTMLAnchorElement>('.map a[href^="#"]')) {
-  const copy = document.querySelector(link.hash + ' p')!.textContent;
+for (const link of document.querySelectorAll<HTMLAnchorElement>('.map > a[data-copy]')) {
+  const copy = link.dataset.copy!;
   const node = document.createElement('button');
   node.textContent = link.textContent;
   node.setAttribute('aria-controls','detail');
@@ -43,11 +43,22 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('.map a[href^="#
     active = node;
     node.setAttribute('aria-expanded','true');
     detail.querySelector('p')!.textContent = copy;
+    document.querySelector<HTMLAnchorElement>('#visit')!.href = link.hash;
     identity.hidden = true;
     detail.hidden = false;
     impulse = 1;
   };
 }
+
+const reader = document.querySelector<HTMLButtonElement>('#reader')!;
+const inspect = document.querySelector<HTMLButtonElement>('#inspect')!;
+let reading = false;
+reader.hidden = false;
+reader.onclick = () => {
+  reading = document.documentElement.classList.toggle('reading');
+  reader.setAttribute('aria-pressed', String(reading));
+  reader.dispatchEvent(new Event('change'));
+};
 
 async function start() {
   const gl = canvas.getContext('webgl2');
@@ -62,6 +73,14 @@ async function start() {
     py = 1-2*(e.clientY-rect.top)/rect.height;
   };
   cover.onpointerleave = () => { px = py = 0; };
+  let mesh = false;
+  function paint() { draw(time,vortex,x,y,impulse,mesh); }
+  inspect.onclick = () => {
+    mesh = !mesh;
+    inspect.setAttribute('aria-pressed',String(mesh));
+    inspect.textContent = mesh ? 'Shaded view' : 'View mesh';
+    paint();
+  };
   function render(now: number) {
     if (now - last >= 32) {
       const dt = last ? (now-last) / 1000 : 0;
@@ -72,16 +91,18 @@ async function start() {
       const target = Math.floor(time / phaseSeconds) % 2;
       vortex += (target-vortex) * (1 - Math.exp(-dt * 2));
       impulse *= .93;
-      draw(time,vortex,x,y,impulse);
+      paint();
     }
     frame = requestAnimationFrame(render);
   }
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    canvas.hidden = pause.hidden = reduced.matches || gl!.isContextLost();
+    canvas.hidden = pause.hidden = inspect.hidden = reading || reduced.matches || gl!.isContextLost();
     if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
+  reader.addEventListener('change',sync);
+  new ResizeObserver(() => { if (!canvas.hidden && paused) paint(); }).observe(cover);
   pause.onclick = () => {
     paused = !paused;
     pause.textContent = paused ? 'Play motion' : 'Pause motion';
@@ -93,6 +114,6 @@ async function start() {
   canvas.addEventListener('webglcontextlost',sync);
   canvas.addEventListener('webglcontextrestored',sync);
 }
-function init() { start().catch(() => { canvas.hidden = pause.hidden = true; }); }
+function init() { start().catch(() => { canvas.hidden = pause.hidden = inspect.hidden = true; }); }
 if (reduced.matches) reduced.addEventListener('change',init,{once:true});
 else init();

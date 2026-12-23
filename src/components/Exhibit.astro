@@ -1,0 +1,548 @@
+---
+const exhibits = [
+  ['torus','Knot Study','Overlapping curves give a flat drawing a sense of depth.'],
+  ['monolith','Stacked Monolith','Three faces, three shades. The offset edges suggest depth.'],
+  ['helix','Helix Column','Alternating strokes trace a spiral through space.'],
+  ['orbit','Orbital Rings','Tilted ellipses wrap around a central sphere.'],
+].map(([id,title,note]) => ({ id,title,note,message:'exhibit.select("'+id+'") → '+title }));
+---
+
+<section class="exhibit" id="space" aria-labelledby="space-title">
+  <div class="exhibit__inner">
+    <header class="exhibit__head">
+      <p class="exhibit__eyebrow">02 / Interactive 3D</p>
+      <h2 class="exhibit__title" id="space-title">
+        From scene to screen
+      </h2>
+      <p class="exhibit__lede">
+        I programmed exhibit interactions in Unity, then connected the virtual
+        exhibition to the browser with JavaScript. Try this new SVG demonstration: pick a sculpture to see the selection message. These are original illustrations, not assets from the Unity project.
+      </p>
+    </header>
+
+    <div class="exhibit__stage-wrap">
+      <!-- Gallery room: floor, walls, light — pure CSS perspective -->
+      <div class="gallery" aria-hidden="true">
+        <div class="gallery__wall"></div>
+        <div class="gallery__floor"></div>
+        <div class="gallery__glow"></div>
+        <div class="gallery__pedestal"></div>
+      </div>
+
+      <!-- Tabbed sculpture viewer -->
+      <div class="viewer">
+        <div
+          class="viewer__buttons"
+          role="tablist"
+          aria-label="Select a sculpture"
+        >
+          {exhibits.map((ex, i) => (
+            <button
+              class="viewer__tab"
+              type="button"
+              role="tab"
+              id={`tab-${ex.id}`}
+              aria-controls={`panel-${ex.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-exhibit={ex.id}
+              data-message={ex.message}
+            >
+              <span class="viewer__tab-dot" aria-hidden="true"></span>
+              {ex.title}
+            </button>
+          ))}
+        </div>
+
+        <div class="viewer__panels">
+          {exhibits.map((ex, i) => (
+            <div
+              class="viewer__panel"
+              role="tabpanel"
+              id={`panel-${ex.id}`}
+              aria-labelledby={`tab-${ex.id}`}
+              tabindex="0"
+              hidden={i !== 0}
+            >
+              <div class="viewer__art" aria-hidden="true">
+                {ex.id === "torus" && (
+                  <svg
+                    class="sculpt"
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={`SVG reconstruction: ${ex.title}`}
+                  >
+                    <defs>
+                      <radialGradient id="g-torus" cx="35%" cy="30%" r="80%">
+                        <stop offset="0%" stop-color="#f2d9ff"></stop>
+                        <stop offset="45%" stop-color="#b47aff"></stop>
+                        <stop offset="100%" stop-color="#3a1650"></stop>
+                      </radialGradient>
+                      <radialGradient id="g-torus2" cx="65%" cy="70%" r="70%">
+                        <stop offset="0%" stop-color="#e8b4ff"></stop>
+                        <stop offset="100%" stop-color="#2a1235"></stop>
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="100" cy="168" rx="52" ry="9" fill="#0d0514" opacity="0.7"></ellipse>
+                    <circle cx="100" cy="96" r="58" fill="none" stroke="url(#g-torus)" stroke-width="30"></circle>
+                    <circle cx="100" cy="96" r="58" fill="none" stroke="url(#g-torus2)" stroke-width="14" opacity="0.55" transform="rotate(38 100 96)"></circle>
+                    <circle cx="100" cy="96" r="58" fill="none" stroke="#f2d9ff" stroke-width="3" opacity="0.6" stroke-dasharray="40 88"></circle>
+                    <ellipse cx="78" cy="66" rx="16" ry="8" fill="#ffffff" opacity="0.55" transform="rotate(-30 78 66)"></ellipse>
+                  </svg>
+                )}
+                {ex.id === "monolith" && (
+                  <svg
+                    class="sculpt"
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={`SVG reconstruction: ${ex.title}`}
+                  >
+                    <defs>
+                      <linearGradient id="g-mono" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#54266f"></stop>
+                        <stop offset="50%" stop-color="#c99aff"></stop>
+                        <stop offset="100%" stop-color="#31154a"></stop>
+                      </linearGradient>
+                      <linearGradient id="g-mono-top" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f2d9ff"></stop>
+                        <stop offset="100%" stop-color="#b47aff"></stop>
+                      </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="176" rx="62" ry="10" fill="#0d0514" opacity="0.7"></ellipse>
+                    <g>
+                      <polygon points="42,158 66,166 130,166 106,158" fill="#3a1650"></polygon>
+                      <polygon points="106,158 130,166 130,138 106,130" fill="#241034"></polygon>
+                      <polygon points="42,158 106,158 106,130 42,138" fill="url(#g-mono)"></polygon>
+                      <polygon points="46,136 102,136 116,124 60,124" fill="url(#g-mono-top)" opacity="0.9"></polygon>
+                      <polygon points="46,124 60,124 60,96 46,104" fill="#3a1650"></polygon>
+                      <polygon points="60,124 116,124 116,96 60,96" fill="url(#g-mono)"></polygon>
+                      <polygon points="52,94 108,94 124,80 68,80" fill="url(#g-mono-top)"></polygon>
+                      <polygon points="52,80 68,80 68,44 52,54" fill="#3a1650"></polygon>
+                      <polygon points="68,80 124,80 124,44 68,44" fill="url(#g-mono)"></polygon>
+                      <polygon points="64,42 106,42 124,28 82,28" fill="#f2d9ff"></polygon>
+                      <ellipse cx="86" cy="60" rx="7" ry="14" fill="#f2d9ff" opacity="0.25" transform="rotate(-14 86 60)"></ellipse>
+                    </g>
+                  </svg>
+                )}
+                {ex.id === "helix" && (
+                  <svg
+                    class="sculpt"
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={`SVG reconstruction: ${ex.title}`}
+                  >
+                    <defs>
+                      <linearGradient id="g-helix" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#e8b4ff"></stop>
+                        <stop offset="100%" stop-color="#54266f"></stop>
+                      </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="178" rx="46" ry="8" fill="#0d0514" opacity="0.7"></ellipse>
+                    <g fill="none" stroke="url(#g-helix)" stroke-linecap="round">
+                      <path d="M62 160 C 62 140, 138 132, 138 112" stroke-width="10"></path>
+                      <path d="M138 112 C 138 92, 62 84, 62 64" stroke-width="9"></path>
+                      <path d="M62 64 C 62 48, 138 44, 138 30" stroke-width="8"></path>
+                    </g>
+                    <g fill="#f2d9ff">
+                      <circle cx="62" cy="160" r="6"></circle>
+                      <circle cx="138" cy="112" r="5.5"></circle>
+                      <circle cx="62" cy="64" r="5"></circle>
+                      <circle cx="138" cy="30" r="4.5"></circle>
+                    </g>
+                    <ellipse cx="100" cy="104" rx="26" ry="44" fill="none" stroke="#e8b4ff" stroke-width="1.5" opacity="0.35" stroke-dasharray="4 6"></ellipse>
+                  </svg>
+                )}
+                {ex.id === "orbit" && (
+                  <svg
+                    class="sculpt"
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label={`SVG reconstruction: ${ex.title}`}
+                  >
+                    <defs>
+                      <radialGradient id="g-orb" cx="38%" cy="32%" r="75%">
+                        <stop offset="0%" stop-color="#f2d9ff"></stop>
+                        <stop offset="55%" stop-color="#b47aff"></stop>
+                        <stop offset="100%" stop-color="#2a1235"></stop>
+                      </radialGradient>
+                    </defs>
+                    <ellipse cx="100" cy="172" rx="58" ry="9" fill="#0d0514" opacity="0.7"></ellipse>
+                    <circle cx="100" cy="100" r="34" fill="url(#g-orb)"></circle>
+                    <ellipse cx="88" cy="86" rx="10" ry="6" fill="#ffffff" opacity="0.5" transform="rotate(-24 88 86)"></ellipse>
+                    <g fill="none" stroke-linecap="round">
+                      <ellipse cx="100" cy="100" rx="66" ry="20" stroke="#c99aff" stroke-width="5" opacity="0.8" transform="rotate(-14 100 100)"></ellipse>
+                      <ellipse cx="100" cy="100" rx="58" ry="30" stroke="#7a3bb0" stroke-width="4" opacity="0.7" transform="rotate(22 100 100)"></ellipse>
+                      <ellipse cx="100" cy="100" rx="74" ry="14" stroke="#e8b4ff" stroke-width="3" opacity="0.6" transform="rotate(64 100 100)"></ellipse>
+                    </g>
+                    <circle cx="160" cy="112" r="5" fill="#f2d9ff"></circle>
+                    <circle cx="44" cy="128" r="4" fill="#c99aff"></circle>
+                  </svg>
+                )}
+              </div>
+              <div class="viewer__plaque">
+                <h3 class="viewer__name">{ex.title}</h3>
+                <p class="viewer__meta">SVG / illustrative study</p>
+                <p class="viewer__note">{ex.note}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="console" role="status" aria-live="polite">
+      <span class="console__prompt" aria-hidden="true">›</span>
+      <code class="console__line" id="space-console">{exhibits[0].message}</code>
+    </div>
+  </div>
+</section>
+
+<style>
+  .exhibit {
+    /* Dark plum gallery palette */
+    --plum-950: #120616;
+    --plum-900: #1a0b22;
+    --plum-800: #2a1235;
+    --plum-700: #3a1650;
+    --plum-500: #7a3bb0;
+    --plum-300: #c99aff;
+    --plum-200: #e8b4ff;
+    --plum-100: #f2d9ff;
+    --ink-dim: #b9a3c9;
+    --gold: #d9b06a;
+
+    background:
+      radial-gradient(120% 90% at 50% 0%, var(--plum-800) 0%, transparent 55%),
+      linear-gradient(180deg, var(--plum-900) 0%, var(--plum-950) 100%);
+    color: var(--plum-100);
+    padding: clamp(3rem, 8vw, 6.5rem) clamp(1rem, 5vw, 3rem);
+  }
+
+  .exhibit__inner {
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+
+  /* ---------- header ---------- */
+  .exhibit__eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 0.9rem;
+  }
+
+  .exhibit__title {
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    line-height: 1.15;
+    margin: 0 0 1rem;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .exhibit__lede {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--ink-dim);
+    line-height: 1.65;
+    font-size: 0.98rem;
+  }
+
+  .exhibit__lede strong {
+    color: var(--plum-200);
+    font-weight: 600;
+  }
+
+  /* ---------- stage ---------- */
+  .exhibit__stage-wrap {
+    position: relative;
+    margin-top: 2.4rem;
+    border: 1px solid rgba(201, 154, 255, 0.18);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--plum-800) 0%, var(--plum-950) 100%);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* gallery room, drawn with CSS perspective */
+  .gallery {
+    position: absolute;
+    inset: 0;
+    perspective: 620px;
+    pointer-events: none;
+  }
+
+  .gallery__wall {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(122, 59, 176, 0.14) 0%, transparent 70%),
+      var(--plum-800);
+  }
+
+  .gallery__floor {
+    position: absolute;
+    left: -40%;
+    right: -40%;
+    bottom: -12%;
+    height: 58%;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(232, 180, 255, 0.07) 0 1px,
+        transparent 1px 56px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(232, 180, 255, 0.07) 0 1px,
+        transparent 1px 40px
+      ),
+      linear-gradient(180deg, var(--plum-700) 0%, var(--plum-950) 90%);
+    transform: rotateX(58deg);
+    transform-origin: 50% 0;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+  }
+
+  .gallery__glow {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    width: min(52%, 26rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      circle,
+      rgba(232, 180, 255, 0.22) 0%,
+      transparent 62%
+    );
+  }
+
+  .gallery__pedestal {
+    position: absolute;
+    left: 50%;
+    bottom: 16%;
+    width: 34%;
+    max-width: 13rem;
+    height: 7%;
+    min-height: 2.4rem;
+    transform: translateX(-50%) rotateX(52deg);
+    background: linear-gradient(90deg, var(--plum-700), var(--plum-500));
+    border-radius: 4px;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ---------- viewer ---------- */
+  .viewer {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+  }
+
+  @media (min-width: 44rem) {
+    .viewer {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .viewer__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 44rem) {
+    .viewer__buttons {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+  }
+
+  .viewer__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    font: inherit;
+    font-size: 0.86rem;
+    text-align: left;
+    color: var(--ink-dim);
+    background: rgba(26, 11, 34, 0.72);
+    border: 1px solid rgba(201, 154, 255, 0.22);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .viewer__tab:hover {
+    color: var(--plum-100);
+    border-color: rgba(232, 180, 255, 0.45);
+  }
+
+  .viewer__tab:focus-visible {
+    outline: 2px solid var(--plum-200);
+    outline-offset: 2px;
+  }
+
+  .viewer__tab[aria-selected="true"] {
+    color: #fff;
+    background: rgba(84, 38, 111, 0.65);
+    border-color: var(--plum-300);
+  }
+
+  .viewer__tab-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--plum-500);
+  }
+
+  .viewer__tab[aria-selected="true"] .viewer__tab-dot {
+    background: var(--plum-200);
+    box-shadow: 0 0 8px rgba(232, 180, 255, 0.8);
+  }
+
+  .viewer__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: center;
+  }
+
+  @media (min-width: 34rem) {
+    .viewer__panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .viewer__panel[hidden] {
+    display: none;
+  }
+
+  .viewer__art {
+    display: grid;
+    place-items: center;
+    padding: clamp(0.6rem, 2.5vw, 1.2rem);
+  }
+
+  .sculpt {
+    width: 100%;
+    max-width: 15.5rem;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 18px 30px rgba(13, 5, 20, 0.65));
+  }
+
+  .viewer__plaque {
+    border-left: 2px solid var(--plum-300);
+    padding: 0.25rem 0 0.25rem 1rem;
+  }
+
+  .viewer__name {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    color: #fff;
+  }
+
+  .viewer__meta {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+
+  .viewer__note {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-dim);
+  }
+
+  /* ---------- mock JS console ---------- */
+  .console {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 clamp(1.1rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 1.75rem);
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(201, 154, 255, 0.22);
+    border-radius: 8px;
+    background: rgba(13, 5, 20, 0.85);
+    overflow: hidden;
+  }
+
+  .console__prompt {
+    color: var(--gold);
+    flex: none;
+  }
+
+  .console__line {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--plum-200);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+</style>
+
+<script>
+  // Selection bridge — a mock of the JS layer that once forwarded exhibit
+  // selections from the browser port into the Unity scene.
+  const root = document.getElementById("space");
+  const consoleLine = document.getElementById("space-console");
+
+  if (root && consoleLine) {
+    const tabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[role='tab']")
+    );
+
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute("aria-selected", String(active));
+        t.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(
+          t.getAttribute("aria-controls") ?? ""
+        );
+        if (panel) panel.hidden = !active;
+      });
+
+      const msg = tab.dataset.message ?? "";
+      if (msg) consoleLine.textContent = msg;
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => select(tab));
+    });
+
+    // W3C tabs keyboard pattern: arrows move selection, Home/End jump.
+    root.querySelector("[role='tablist']")?.addEventListener("keydown", (e) => {
+      const event = e as KeyboardEvent;
+      const current = tabs.findIndex(
+        (t) => t.getAttribute("aria-selected") === "true"
+      );
+      let next = -1;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight")
+        next = (current + 1) % tabs.length;
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft")
+        next = (current - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next >= 0) {
+        event.preventDefault();
+        tabs[next].focus();
+        select(tabs[next]);
+      }
+    });
+  }
+</script>

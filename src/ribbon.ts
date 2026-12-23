@@ -13,13 +13,17 @@ export function createRibbon() {
   surface.computeVertexNormals();
   return new Mesh(surface, new ShaderMaterial({
     side:DoubleSide,
+    uniforms:{ phase:{value:0} },
     vertexShader: `
+      uniform float phase;
       varying vec3 n;
       varying float across;
       void main(){
         n = normalMatrix * normal;
         across = uv.y;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        float breath=.035*sin(phase+uv.x*18.84956);
+        vec3 pos = position * (1.+breath);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.);
       }`,
     fragmentShader: `
       varying vec3 n;

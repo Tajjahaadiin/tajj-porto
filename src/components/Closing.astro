@@ -1,0 +1,41 @@
+---
+const { contact } = Astro.props;
+---
+<section id="work">
+  <div aria-hidden="true" class="archive">{Array.from({length:12},(_,i)=><i style={`--n:${i}`}></i>)}</div>
+  <div><small>04 / Personal projects</small><h2>Selected<br/>Works</h2>
+  <p>Project write-ups are in progress. In the meantime, try the <a href="#lab">interactive studies ↑</a>.</p></div>
+</section>
+<section id="about">
+  <small>05 / About me</small>
+  <div><h2>Between forms<br/>and <em>form.</em></h2>
+  <p>I'm Tajjuddiin Auliya Ahaadiin. I studied Informatics Education at Universitas Negeri Malang. I’ve worked on personnel software and virtual exhibitions.</p>
+  <p>One question connects those jobs for me: when someone clicks, how can I make what happens next clear?</p></div>
+</section>
+<footer id="contact">
+  <small>06 / Contact</small>
+  <h2>What are you<br/>building?</h2>
+  <a class="connect" href={contact}>Connect on LinkedIn ↗</a>
+  <a class="home" href="#home">Back to the sculpture ↑</a>
+</footer>
+<style>
+  section,footer {padding:9vw 7vw;position:relative;isolation:isolate;overflow:hidden}
+  section {display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center}
+  small {font:14px monospace;letter-spacing:.09em;text-transform:uppercase}
+  h2 {font:800 clamp(48px,8vw,180px)/.93 'Archivo Variable';letter-spacing:-.075em;margin:2rem 0}
+  p {max-width:40ch;margin-top:1rem;font-size:clamp(18px,1.6vw,30px)}
+  a {text-decoration:underline;text-underline-offset:.2em}
+  #work {background:#ffb571;color:#2a1022}
+  .archive {position:relative;height:31vw;transform:rotate(-16deg)}
+  i {position:absolute;inset:15% 20%;background:#ffb571;border:2px solid;transform:translate(calc((var(--n) - 6)*1vw),calc((var(--n) - 6)*-.8vw));}
+  i:last-child {background:repeating-linear-gradient(45deg,#28132b 0 2px,transparent 2px 9px),#ffbc8b}
+  #about {background:#f5e7d7;color:#341534;align-items:start}
+  #about h2 {font-size:clamp(48px,6.8vw,150px);margin-top:0}
+  em {font:italic 1.2em Georgia,serif;color:#9e2c51}
+  footer {background:radial-gradient(ellipse at 90% 100%,#ff944e,#a42c55 18%,#311132 50%,#0c0614 85%);padding-bottom:7rem}
+  footer::before {content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 100% 110%,transparent 0 21px,#ffe9c542 22px,transparent 23px);mask-image:linear-gradient(90deg,transparent 28%,black)}
+  .connect {display:inline-block;padding:1rem 1.5rem;background:#ffe2b7;color:#291126;border-radius:4rem;text-decoration:none}
+  .connect:hover {background:white}
+  .home {display:block;width:fit-content;margin-top:4rem;padding:10px;background:#190921b0}
+  @media(max-width:720px){section {grid-template-columns:1fr}section,footer {padding-block:4rem 6rem}.archive{width:56vw;height:50vw;margin:auto}}
+</style>

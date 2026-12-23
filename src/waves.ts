@@ -59,7 +59,9 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const ribbon = createRibbon();
   camera.position.z = 1;
   scene.add(ribbon);
-  return (time:number, swirl:number, x:number, y:number, pulse:number) => {
+  return (time:number, swirl:number, x:number, y:number, pulse:number, mesh:boolean) => {
+    ribbon.material.wireframe = mesh;
+    ribbon.material.uniforms.phase.value = time;
     uniforms.swirl.value = swirl;
     uniforms.pointer.value[0] = x;
     uniforms.pointer.value[1] = y;
@@ -71,6 +73,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
 
     uniforms.clock.value = time;
     const size = map.clientWidth * (.52 + pulse*.045);
+    camera.setViewOffset(w,h,0,Math.round((canvas.clientHeight/2 - (map.offsetTop+map.clientHeight/2))*scale),w,h);
     camera.left = -canvas.clientWidth;
     camera.right = canvas.clientWidth;
     camera.top = canvas.clientHeight;
