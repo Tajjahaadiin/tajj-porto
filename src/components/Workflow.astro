@@ -5,15 +5,16 @@
 <section id="web" class="workflow" aria-labelledby="web-title">
   <div class="workflow__inner">
     <header class="workflow__header">
+      <img class="office" src="/studio.webp" alt="" width="1440" height="752" loading="lazy" decoding="async" />
       <p class="workflow__eyebrow">
         <span class="workflow__eyebrow-index">01</span>
         <span class="workflow__eyebrow-rule" aria-hidden="true"></span>
-        <span>Web systems</span>
+        <span>Full-stack development</span>
       </p>
       <h2 id="web-title" class="workflow__title">Web <em>systems</em></h2>
       <p class="workflow__lede">
         I built multi-step approval workflows for HR teams and automated personnel
-        reporting &mdash; tools that turn policy into a clear, traceable path.
+        reporting. Try following one request from submission to a final decision.
       </p>
     </header>
 
@@ -177,13 +178,13 @@
     --moss: #3f5a3a;
     --amber: #8a5a12;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --sans: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --sans: "Space Grotesk Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
 
     background: var(--ivory);
     color: var(--ink);
     font-family: var(--sans);
-    padding: clamp(2.5rem, 7vw, 6.5rem) clamp(1rem, 5vw, 4rem);
+    padding: 0 clamp(1rem, 5vw, 4rem) 6rem;
     overflow-x: clip;
     position: relative;
   }
@@ -214,10 +215,33 @@
   }
 
   .workflow__header {
-    display: grid;
-    gap: clamp(1rem, 2.5vw, 1.75rem);
-    padding-bottom: clamp(2rem, 4vw, 3rem);
-    border-bottom: 1px solid var(--rule-strong);
+    position:relative;
+    isolation:isolate;
+    display:grid;
+    align-content:center;
+    gap:1.6rem;
+    min-height:clamp(480px,46vw,720px);
+    padding-block:4rem;
+  }
+  .office,.workflow__header::before {
+    position:absolute;
+    inset:0 auto 0 50%;
+    transform:translateX(-50%);
+    width:100vw;
+    max-width:none;
+    height:100%;
+    object-fit:cover;
+    z-index:-2;
+  }
+  .workflow__header::before {
+    content:'';
+    z-index:-1;
+    background:linear-gradient(0deg,var(--ivory),transparent 20%),linear-gradient(90deg,var(--ivory) 4%,#f6efe0f5 28%,#f6efe0d4 41%,transparent 68%);
+  }
+  @media(max-width: 800px){
+    .workflow__header { padding:16rem 0 1rem; gap:1rem; }
+    .office {height:19rem;object-position:65% 50%}
+    .workflow__header::before {background:linear-gradient(transparent 8rem,var(--ivory) 18rem)}
   }
 
   .workflow__eyebrow {
@@ -248,7 +272,7 @@
     margin: 0;
     font-family: var(--serif);
     font-weight: 500;
-    font-size: clamp(3.1rem, 13vw, 9.5rem);
+    font-size: clamp(4rem, 10vw, 9.5rem);
     line-height: 0.86;
     letter-spacing: -0.045em;
     color: var(--ink);
@@ -256,6 +280,7 @@
   }
 
   .workflow__title em {
+    display:block;
     font-style: italic;
     font-weight: 400;
     color: var(--rust);
@@ -263,7 +288,8 @@
 
   .workflow__lede {
     margin: 0;
-    max-width: 40rem;
+    max-width: min(100%, 34rem);
+    @media(min-width:801px){ max-width:min(38vw,30rem); }
     font-size: clamp(1.02rem, 1.6vw, 1.2rem);
     line-height: 1.6;
     color: var(--ink-soft);
