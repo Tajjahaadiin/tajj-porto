@@ -1,0 +1,313 @@
+---
+import { products, rupiah } from '../shop';
+---
+<dialog class="shop" aria-labelledby="collection">
+  <form method="dialog">
+    <div>
+      <small>Booth 01 / Demo only</small>
+      <h3 id="collection" tabindex="-1">Studio tumblers</h3>
+    </div>
+    <button aria-label="Close catalogue" autofocus>×</button>
+  </form>
+  <div class="catalogue">
+    <div data-products>
+      <p class="note">350 ml each · Stock resets on reload.</p>
+      <button class="link" data-last hidden>View last receipt →</button>
+      <ul class="products">
+        {products.map(({name, color, price, stock}, i) => (
+          <li>
+            <i aria-hidden="true" style={{'--tone': color}}></i>
+            <div class="product">
+              <strong>{name}</strong>
+              <span>{rupiah(price)}</span>
+              <small id={'stock-' + i}>{stock} in stock</small>
+            </div>
+            <button data-minus aria-label={'Remove one ' + name} hidden>−</button>
+            <output aria-label={name + ' quantity'} hidden>0</output>
+            <button data-plus aria-label={'Add ' + name + ' to cart'} aria-describedby={'stock-' + i}>Add</button>
+          </li>
+        ))}
+      </ul>
+      <div class="sample">
+        <label>Booth color <select aria-label="Product color">{products.map(({name}) => <option>{name}</option>)}</select></label>
+        <a href="#lab" data-direct class="link apply">Use color in Studio →</a>
+      </div>
+    </div>
+    <div data-summary hidden>
+      <article class="ticket">
+        <header hidden>
+          <strong>After Hours Studio</strong>
+          <p>Booth 01 · Demo receipt</p>
+          <div><b data-number></b><time></time></div>
+        </header>
+        <p>Studio tumblers · 350 ml</p>
+        <ul class="lines">
+          {products.map(({name}) => <li hidden>
+            <div><b>{name}</b><span></span></div>
+            <strong></strong>
+          </li>)}
+        </ul>
+        <div class="total"><span></span><strong></strong></div>
+        <footer hidden>
+          <b>DEMO ONLY</b>
+          <p>No payment or delivery.<br/>Not proof of purchase.</p>
+        </footer>
+      </article>
+      <p class="notice" data-review-note>Confirm to try a simulated purchase. No money will be charged and nothing will be shipped.</p>
+      <div class="receipt" hidden>
+        <div class="bag">
+          <p></p>
+          <button class="link" data-remove-bag>Remove bag</button>
+        </div>
+        <a class="link" data-print-link data-direct href="#lab">Make a postcard →</a>
+      </div>
+    </div>
+  </div>
+  <div class="actions" data-shop-actions>
+    <div class="cart" aria-live="polite" aria-atomic="true">Cart empty</div>
+    <div class="buttons" data-cart-actions hidden>
+      <button class="link clear">Empty cart</button>
+      <button class="primary" data-review>Review order →</button>
+    </div>
+  </div>
+  <div class="actions buttons checkout" hidden>
+    <button class="link" data-edit>Edit cart</button>
+    <button class="primary" data-finish>Confirm demo order</button>
+  </div>
+  <div class="actions buttons" data-receipt-actions hidden>
+    <button class="link" data-back>Back to shop</button>
+    <button class="primary" data-print>
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6Z"/>
+      </svg>
+      Print receipt
+    </button>
+  </div>
+</dialog>
+<style>
+  .shop {
+    --paper:#fffbf3; --berry:#9c204b; --muted:#674d61;
+    width:min(94vw,460px);max-height:92dvh;margin:auto;padding:clamp(14px,4vw,24px);
+    background:var(--paper);color:var(--plum);font:500 1rem/1.35 var(--body);
+    border-radius:24px;box-shadow:0 18px 64px #19082145;overscroll-behavior:contain;
+    font-variant-numeric:tabular-nums;
+  }
+  .shop[open] {display:flex;flex-direction:column;animation:var(--accent-arrival,none)}
+  .shop::backdrop {background:#240d2bbc;backdrop-filter:blur(6px)}
+  form,.sample,.bag,.buttons,.ticket header div,.lines li,.total {
+    display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  }
+  form {padding-bottom:.85rem}
+  form small {font-size:.73rem;font-weight:700;color:var(--berry);letter-spacing:.11em;text-transform:uppercase}
+  h3 {font:760 clamp(1.45rem,6.5vw,2rem)/1.05 var(--display);letter-spacing:-.05em;margin-top:6px}
+  h3:focus {outline:none}
+  .shop :is(a,button,select) {min-height:44px;scroll-margin-block:8px}
+  button,.link {display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  button:not(.link) {min-width:44px;padding:0 .8rem;background:var(--plum);color:white;border-radius:12px;gap:.5rem}
+  form button:not(.link) {font-size:1.5rem;border-radius:50%;line-height:1;padding:0}
+  .link {color:var(--berry);font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
+  .link:hover {color:var(--plum)}
+  .catalogue {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 -7px;padding:6px 7px}
+  .note {font-size:.88rem;color:var(--muted);margin-bottom:.5rem}
+  .products li {display:flex;align-items:center;gap:.45rem;padding:.66rem 0;border-top:1px solid var(--line)}
+  .product {margin-right:auto;display:grid;grid-template-columns:auto 1fr;gap:2px .6rem;align-items:baseline}
+  .product span {font-size:.92rem}
+  .product small {grid-column:1/-1;color:var(--muted);font-size:.82rem}
+  .products li:has(:disabled) small {color:var(--berry);font-weight:700}
+  .products i {
+    flex:none;position:relative;width:26px;height:38px;margin:0 .35rem 0 2px;
+    background:linear-gradient(90deg,#0002,#fff3 24%,transparent,#0002),var(--tone);
+    border-top:5px solid #301a37;border-radius:4px 4px 8px 8px;rotate:-7deg;box-shadow:0 4px 4px #340c241c;
+  }
+  .products i::after {content:'';position:absolute;inset:45% 0 auto;height:3px;background:#fff8}
+  .products button:not(.link),select {padding:0 .6rem;background:#f2e3d8;color:var(--plum)}
+  .products output {min-width:1ch;text-align:center;font-weight:700}
+  .sample,.bag {flex-wrap:wrap;gap:0 .6rem;font-size:.9rem}
+  .sample {border-top:1px solid var(--line);padding-top:.6rem}
+  .sample label {display:flex;align-items:center;gap:6px}
+  select {border-radius:10px;font-size:1rem}
+  .actions {border-top:2px solid var(--plum);padding-top:.75rem}
+  .cart {font-weight:700}
+  .cart + .buttons {margin-top:.6rem}
+  button.primary {background:var(--berry);min-height:46px;padding:.6rem 1rem}
+  button:not(.link):enabled:hover {background:#ffc26f;color:var(--plum)}
+  button:disabled {opacity:.48;cursor:not-allowed}
+  .ticket {background:#fff0d8;border-radius:14px;padding:1rem}
+  .shop[data-view=receipt] .ticket {
+    border-radius:0;padding-block:1.6rem;
+    mask:conic-gradient(from 135deg at top,#000 90deg,transparent 0) top/14px 8px repeat-x,
+      linear-gradient(#000 0 0) center/100% calc(100% - 14px) no-repeat,
+      conic-gradient(from -45deg at bottom,#000 90deg,transparent 0) bottom/14px 8px repeat-x;
+  }
+  .ticket header,.ticket footer {text-align:center}
+  .ticket header strong {font:780 1.5rem/1.12 var(--display);letter-spacing:-.05em}
+  .ticket header p,.ticket > p {font-size:.9rem;margin:.25rem 0 .75rem}
+  .ticket header div {flex-wrap:wrap;gap:.2rem .5rem;font-size:.82rem;border-block:1px dashed;padding:.65rem 0;margin-bottom:.8rem}
+  .lines li {margin:.6rem 0}
+  .lines span {display:block;font-size:.85rem;color:var(--muted)}
+  .total {border-top:1px dashed;margin-top:.85rem;padding-top:.8rem;font-weight:650;flex-wrap:wrap}
+  .total strong {font-size:1.2rem}
+  .ticket footer {padding:1rem 0 0;font-size:.85rem}
+  .ticket footer b {display:inline-block;color:var(--berry);border:2px solid;border-radius:6px;letter-spacing:.12em;rotate:-4deg;padding:.2rem .5rem;margin-bottom:.65rem}
+  .notice,.bag {font-size:.94rem;margin:.85rem 0 .5rem}
+  .bag {margin-bottom:0}
+  @media(max-width:425px) {
+    .product {grid-template-columns:auto;gap:0}
+    .products li {padding:.52rem 0;gap:.33rem}
+    .products i {margin-right:.15rem}
+    .ticket {padding-inline:.75rem}
+    .total strong {font-size:1.05rem}
+    .buttons {gap:.3rem}
+    button.primary {font-size:.92rem;padding:.55rem .75rem}
+  }
+  @media(max-width:365px) {
+    .product span,.link {font-size:.85rem}
+    .products button:not(.link) {padding:0 .35rem}
+    form small,.ticket header div {font-size:.72rem}
+    .cart {font-size:.92rem}
+  }
+  @media(max-height:450px) {
+    .shop {padding-block:10px;max-height:96dvh}
+    form {padding-bottom:.35rem}
+    h3 {font-size:1.35rem;margin-top:0}
+    .actions {padding-top:.4rem}
+    .cart + .buttons {margin-top:.25rem}
+  }
+  @media print {
+    /* Only isolate the portfolio while a confirmed receipt is open. */
+    :global(body:has(.shop[open][data-view=receipt])) {background:white;color:black}
+    :global(body:has(.shop[open][data-view=receipt]) > :not(main)),
+    :global(main:has(.shop[open][data-view=receipt]) > :not(#space)),
+    :global(#space:has(.shop[open][data-view=receipt]) > :not(.shop)),
+    :global(#space:has(.shop[open][data-view=receipt])::before),
+    .shop[data-view=receipt] :is(form,.receipt,.actions),.shop[data-view=receipt]::backdrop {display:none}
+    :global(#space:has(.shop[open][data-view=receipt])) {display:block;padding:0;background:white}
+    .shop[open][data-view=receipt],.shop[data-view=receipt] .catalogue {
+      display:block;position:static;max-height:none;width:100%;height:auto;margin:0;padding:0;
+      overflow:visible;animation:none;box-shadow:none;background:white;color:black;
+    }
+    .shop[data-view=receipt] .ticket {
+      width:min(100%,80mm);padding:3mm;margin:auto;break-inside:avoid;mask:none;
+      border:1px dashed black;background:white;font-size:10pt;
+    }
+    .ticket footer b,.lines span {color:black}
+  }
+</style>
+<script>
+  import { DemoShop, products, rupiah } from '../shop';
+  import { carry, customize } from '../studio';
+
+  const shop = new DemoShop();
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.shop')!;
+  const browse = document.querySelector<HTMLButtonElement>('#space .browse')!;
+  const heading = dialog.querySelector('h3')!;
+  const catalogue = dialog.querySelector<HTMLElement>('.catalogue')!;
+  const ticket = dialog.querySelector<HTMLElement>('.ticket')!;
+  const receipt = dialog.querySelector<HTMLElement>('.receipt')!;
+  const cart = dialog.querySelector<HTMLElement>('.cart')!;
+  const rows = Array.from(dialog.querySelectorAll('.products li'));
+  const lines = Array.from(ticket.querySelectorAll<HTMLElement>('.lines li'));
+  const button = (selector: string) => dialog.querySelector<HTMLButtonElement>(selector)!;
+  const titles = { products: 'Studio tumblers', review: 'Review order', receipt: 'Demo complete' };
+  let lastOrder: ReturnType<DemoShop['confirm']>;
+
+  function show(view: keyof typeof titles) {
+    dialog.dataset.view = view;
+    heading.textContent = titles[view];
+    dialog.querySelector<HTMLElement>('[data-products]')!.hidden = view !== 'products';
+    dialog.querySelector<HTMLElement>('[data-shop-actions]')!.hidden = view !== 'products';
+    dialog.querySelector<HTMLElement>('[data-summary]')!.hidden = view === 'products';
+    dialog.querySelector<HTMLElement>('[data-review-note]')!.hidden = view !== 'review';
+    dialog.querySelector<HTMLElement>('.checkout')!.hidden = view !== 'review';
+    dialog.querySelector<HTMLElement>('[data-receipt-actions]')!.hidden = view !== 'receipt';
+    receipt.hidden = ticket.querySelector('header')!.hidden = ticket.querySelector('footer')!.hidden = view !== 'receipt';
+    catalogue.scrollTop = 0;
+    if (dialog.open) heading.focus({preventScroll: true});
+  }
+
+  function updateCart() {
+    const { count, total } = shop.summary();
+    rows.forEach((row, index) => {
+      const { stock, quantity } = shop.availability(index);
+      const output = row.querySelector('output')!;
+      const minus = row.querySelector<HTMLButtonElement>('[data-minus]')!;
+      const plus = row.querySelector<HTMLButtonElement>('[data-plus]')!;
+      const limit = quantity === stock;
+      row.querySelector('small')!.textContent = !stock ? 'Sold out' : limit ? 'All ' + stock + ' in cart' : stock + ' in stock';
+      output.value = String(quantity);
+      plus.textContent = quantity ? '+' : 'Add';
+      if (!quantity && document.activeElement === minus) plus.focus({preventScroll: true});
+      minus.hidden = output.hidden = !quantity;
+      if (limit && quantity && document.activeElement === plus) minus.focus({preventScroll: true});
+      plus.disabled = limit;
+    });
+    cart.textContent = count ? 'Cart (' + count + ') · Subtotal ' + rupiah(total) : 'Cart empty';
+    dialog.querySelector<HTMLElement>('[data-cart-actions]')!.hidden = !count;
+    browse.textContent = count ? 'View cart (' + count + ') →' : 'View products →';
+  }
+
+  function showSummary(order: ReturnType<DemoShop['summary']>) {
+    lines.forEach((row, index) => {
+      const line = order.lines.find(item => item.name === products[index].name);
+      row.hidden = !line;
+      if (!line) return;
+      row.querySelector('span')!.textContent = line.quantity + ' × ' + rupiah(line.price);
+      row.querySelector('strong')!.textContent = rupiah(line.subtotal);
+    });
+    ticket.querySelector('.total span')!.textContent = 'Total · ' + order.count + (order.count === 1 ? ' item' : ' items');
+    ticket.querySelector('.total strong')!.textContent = rupiah(order.total);
+  }
+
+  rows.forEach((row, index) => {
+    row.querySelector<HTMLButtonElement>('[data-plus]')!.onclick = () => { shop.adjust(index, 1); updateCart(); };
+    row.querySelector<HTMLButtonElement>('[data-minus]')!.onclick = () => { shop.adjust(index, -1); updateCart(); };
+  });
+  button('.clear').onclick = () => {
+    shop.clear();
+    updateCart();
+    button('[data-plus]:enabled').focus();
+  };
+  button('[data-review]').onclick = () => {
+    const order = shop.summary();
+    if (!order.count) return;
+    showSummary(order);
+    show('review');
+  };
+  button('[data-edit]').onclick = button('[data-back]').onclick = () => show('products');
+  dialog.onclose = () => show('products');
+
+  function showReceipt() {
+    if (!lastOrder) return;
+    showSummary(lastOrder);
+    ticket.querySelector('[data-number]')!.textContent = lastOrder.number;
+    const time = ticket.querySelector('time')!;
+    time.dateTime = new Date(lastOrder.time).toISOString();
+    time.textContent = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(lastOrder.time);
+    show('receipt');
+  }
+  button('[data-finish]').onclick = () => {
+    if (!dialog.open || dialog.dataset.view !== 'review') return;
+    const order = shop.confirm();
+    if (!order) return;
+    lastOrder = order;
+    const { name, color } = order.lines[0];
+    carry({ name, color });
+    receipt.querySelector('.bag p')!.textContent = 'Your character now carries a ' + name + ' bag.';
+    receipt.querySelector<HTMLElement>('.bag')!.hidden = false;
+    button('[data-last]').hidden = false;
+    updateCart();
+    showReceipt();
+  };
+  button('[data-last]').onclick = showReceipt;
+  button('[data-print]').onclick = () => window.print();
+  button('[data-remove-bag]').onclick = () => {
+    carry();
+    receipt.querySelector<HTMLElement>('.bag')!.hidden = true;
+    button('[data-print]').focus();
+  };
+  dialog.querySelector<HTMLAnchorElement>('[data-print-link]')!.onclick = () => dialog.close();
+  dialog.querySelector<HTMLAnchorElement>('.apply')!.onclick = () => {
+    customize({color: products[dialog.querySelector('select')!.selectedIndex].color});
+    dialog.close();
+  };
+</script>

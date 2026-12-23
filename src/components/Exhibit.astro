@@ -1,5 +1,6 @@
 ---
 import Chapter from './Chapter.astro';
+import Catalogue from './Catalogue.astro';
 ---
 <section class="room" id="space" aria-labelledby="space-title">
   <header>
@@ -12,40 +13,9 @@ import Chapter from './Chapter.astro';
       <button class="browse" hidden>View products →</button>
       <a href="#lab" data-direct class="custom">Customize booth ↓</a>
     </div>
-    <details><summary>How it works</summary>Entering the yellow ring opens the catalogue once. Close it, step outside and return to open it again. You can also browse directly.</details>
-    <dialog aria-labelledby="collection">
-      <form method="dialog">
-        <div><small>Booth 01 / Demo catalogue</small><h3 id="collection">Studio tumblers</h3></div>
-        <button aria-label="Close catalogue" autofocus>×</button>
-      </form>
-      <div class="catalogue">
-        <ul>
-          {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li data-price={85000+i*5000}>
-            <i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>
-            <div>{name}<span>350 ml</span><strong>Rp{85+i*5}.000</strong></div>
-            <button data-minus aria-label={'Remove one '+name} hidden>−</button>
-            <output hidden>0</output>
-            <button data-plus aria-label={'Add '+name+' to cart'}>Add</button>
-          </li>)}
-        </ul>
-        <div class="sample">
-          <label>Booth color <select aria-label="Product color">{['Citrus','Cloud','Ocean','Honey'].map(name=><option>{name}</option>)}</select></label>
-          <a href="#lab" data-direct class="apply">Use color in Studio →</a>
-        </div>
-        <div class="cart" aria-live="polite">Cart empty</div>
-        <div class="checkout" hidden>
-          <p>No payment or delivery. Your bag matches the first item listed in your cart.</p>
-          <button data-finish>Finish demo order</button>
-        </div>
-        <div class="receipt" hidden>
-          <p aria-live="polite"></p>
-          <a class="apply" data-print-link data-direct href="#lab">Make a postcard →</a>
-          <button data-remove-bag>Remove bag</button>
-        </div>
-        <button class="clear" hidden>Empty cart</button>
-      </div>
-    </dialog>
+    <details><summary>How it works</summary>Entering the yellow ring opens the catalogue once. Step outside and return to open it again, or browse directly. Try a demo order and print a receipt. No real payment or delivery.</details>
   </header>
+  <Catalogue />
   <div class="device">
     <img class="preview" src="/studio/expo.webp" width="900" height="620" loading="lazy" alt="A miniature exhibition booth with tumblers and a visitor in a yellow cap." />
     <div class="stage" hidden>
@@ -80,7 +50,7 @@ import Chapter from './Chapter.astro';
   [role=status] {display:flex;align-items:center;gap:.55rem;font-weight:650;margin:1.45rem 0 1rem;font-size:1rem;color:#8b2040}
   [role=status]::before {content:'';flex:none;width:10px;height:15px;clip-path:polygon(0 0,100% 0,50% 100%);background:currentColor}
   .visit {display:flex;align-items:center;gap:.5rem 1.25rem;flex-wrap:wrap}
-  .custom,.apply {text-decoration:underline;text-underline-offset:.22em;font-size:.95rem;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+  .custom {text-decoration:underline;text-underline-offset:.22em;font-size:.95rem;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
   .browse {color:var(--ivory);background:var(--plum);font-size:1rem;border-radius:40px;padding:.85rem 1.25rem}
   .browse:hover {background:#99233d}
   details {margin-top:.75rem}
@@ -106,31 +76,6 @@ import Chapter from './Chapter.astro';
   .keycap {position:absolute;width:clamp(70px,8.6vw,125px);top:-2.2rem;left:-2.6rem;rotate:7deg;filter:drop-shadow(0 12px 9px #5e163234);pointer-events:none;transition:transform var(--transition,0s)}
   .device:has(canvas:focus) .keycap {transform:translateY(6px) rotate(-12deg)}
   .preview {width:100%;border-radius:26px}
-  dialog {margin:auto;width:min(94vw,455px);max-height:90dvh;padding:clamp(14px,4vw,26px);border-radius:24px;color:var(--plum);background:#fffbf3;overscroll-behavior:contain;scrollbar-width:thin}
-  dialog::backdrop {background:#240d2bbc;backdrop-filter:blur(6px)}
-  dialog[open] {display:flex;flex-direction:column;animation:var(--accent-arrival,none)}
-  dialog form {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-  dialog form button {width:44px;flex:none;margin:0;line-height:1;padding:0;font-size:1.6rem;border-radius:50%}
-  .catalogue {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px;margin:0 -6px -6px}
-  .catalogue :is(button,a) {scroll-margin-block:8px}
-  dialog small {color:var(--accent);text-transform:uppercase;font:700 .75rem var(--body);letter-spacing:.12em}
-  h3 {font:750 clamp(1.6rem,6vw,2.3rem) var(--display);letter-spacing:-.05em;margin:8px 0 16px}
-  li {display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
-  li div {margin:0 auto 0 .4rem;font-size:1rem}
-  li span {font-size:.8rem;display:inline-block;margin-left:.45rem;color:#796174}
-  li strong {font-size:.9rem;display:block}
-  li i {position:relative;width:26px;height:38px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002,#fff2 24%,transparent,#0002),var(--tone);border-top:5px solid #301a37;rotate:-7deg;box-shadow:0 4px 4px #340c241c}
-  li i::after {content:'';position:absolute;inset:45% 0 auto;height:3px;background:#fff8}
-  dialog select {padding:8px;background:#f4e4d5;border-radius:8px;min-height:44px}
-  .sample {display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;padding:9px 0;font-size:.9rem}
-  .sample label {display:flex;align-items:center;gap:6px}
-  .receipt,.checkout {font-size:.9rem;margin-bottom:12px}
-  .receipt {background:#fff2da;padding:12px;border-radius:12px}
-  .cart {padding:14px 0;border-top:2px solid var(--plum);font-weight:700;font-size:1rem}
-  dialog button {width:100%;font-weight:700;font-size:1rem;border-radius:12px;min-height:46px;background:var(--plum);color:white;padding:0 18px;margin-top:.8rem}
-  dialog li button,dialog .clear {width:auto;min-width:44px;margin:0;padding:0 8px;background:#f2e3d8;color:var(--plum)}
-  dialog button:hover {background:#ffc26f;color:var(--plum)}
-  dialog [data-finish] {background:#9c204b;color:white}
   @media(max-width:900px){
     section {grid-template-columns:100%;padding-block:2.5rem 4rem;gap:1.15rem}
     section::before {mask-image:linear-gradient(0deg,black,transparent 65%)}
@@ -160,11 +105,8 @@ import Chapter from './Chapter.astro';
     .pad {gap:4px}
     .keyset {gap:2px}
     .reset span {display:none}
-    dialog small {font-size:.65rem;letter-spacing:.06em}
-    h3 {font-size:1.32rem}
   }
   @media(max-width:400px) {
-    li span {display:block;margin:0}
     .pad .reset {padding:0 .35rem;font-size:.84rem}
     .visit {gap:.2rem .7rem}
     .custom,.browse {font-size:.86rem}
@@ -175,7 +117,7 @@ import Chapter from './Chapter.astro';
   :global(html.reading) header {max-width:42rem}
 </style>
 <script>
-  import {customize,studioEvents,carry} from '../studio';
+  import { studioEvents } from '../studio';
   studioEvents.addEventListener('change',()=>paint());
   const section = document.querySelector<HTMLElement>('#space')!;
   const stage = section.querySelector<HTMLElement>('.stage')!;
@@ -185,61 +127,8 @@ import Chapter from './Chapter.astro';
   const fallback = status.textContent;
   const dialog = section.querySelector('dialog')!;
   const browse = section.querySelector<HTMLButtonElement>('.browse')!;
-  const products=Array.from(dialog.querySelectorAll<HTMLElement>('li[data-price]'));
-  const quantities=products.map(()=>0);
-  const currency=new Intl.NumberFormat('id-ID');
-  const clear=dialog.querySelector<HTMLButtonElement>('.clear')!;
-  const checkout=dialog.querySelector<HTMLElement>('.checkout')!;
-  const receipt=dialog.querySelector<HTMLElement>('.receipt')!;
-  function updateCart() {
-    let count=0, total=0;
-    products.forEach((row,i)=>{
-      const qty=quantities[i];
-      count+=qty;
-      total+=qty*Number(row.dataset.price);
-      const output=row.querySelector('output')!;
-      const minus=row.querySelector<HTMLButtonElement>('[data-minus]')!;
-      const plus=row.querySelector<HTMLButtonElement>('[data-plus]')!;
-      output.value=String(qty);
-      if(!qty && document.activeElement===minus) plus.focus();
-      minus.hidden=output.hidden=!qty;
-      plus.textContent=qty ? '+' : 'Add';
-    });
-    checkout.hidden=clear.hidden=!count;
-    dialog.querySelector('.cart')!.textContent=count ? 'Cart ('+count+') · Subtotal Rp'+currency.format(total) : 'Cart empty';
-    browse.textContent=count ? 'View cart ('+count+') →' : 'View products →';
-  }
-  products.forEach((row,i)=>{
-    row.querySelector<HTMLButtonElement>('[data-plus]')!.onclick=()=>{quantities[i]++;updateCart();};
-    row.querySelector<HTMLButtonElement>('[data-minus]')!.onclick=()=>{quantities[i]--;updateCart();};
-  });
-  clear.onclick=()=>{quantities.fill(0);updateCart();dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();};
-  const colors=dialog.querySelector('select')!;
-  checkout.querySelector('button')!.onclick=()=>{
-    const index=quantities.findIndex(q=>q>0);
-    if(index<0) return;
-    const name=colors.options[index].text;
-    const color=products[index].querySelector('i')!.style.getPropertyValue('--tone').trim();
-    carry({name,color});
-    quantities.fill(0);
-    updateCart();
-    receipt.hidden=false;
-    receipt.querySelector('p')!.textContent='Demo complete · Your character now carries a '+name+' bag.';
-    receipt.querySelector('a')!.focus();
-  };
-  receipt.querySelector('a')!.onclick=()=>dialog.close();
-  receipt.querySelector('button')!.onclick=()=>{
-    carry();
-    receipt.hidden=true;
-    dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();
-  };
-  dialog.querySelector<HTMLAnchorElement>('a.apply:not([data-print-link])')!.onclick=()=>{
-    const swatch=products[colors.selectedIndex].querySelector('i')!;
-    customize({color:swatch.style.getPropertyValue('--tone').trim()});
-    dialog.close();
-  };
-  browse.hidden=false;
-  browse.onclick=()=>dialog.showModal();
+  browse.hidden = false;
+  browse.onclick = () => dialog.showModal();
   let inside=false;
   let marker:typeof import('../booth').marker;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
