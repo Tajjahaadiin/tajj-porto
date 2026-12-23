@@ -1,1037 +1,172 @@
 ---
-// Standalone "Web systems" section. Fictional approval simulation for demonstration only.
+const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
 ---
-
-<section id="web" class="workflow" aria-labelledby="web-title">
-  <div class="workflow__inner">
-    <header class="workflow__header">
-      <img class="office" src="/studio.webp" alt="" width="1440" height="752" loading="lazy" decoding="async" />
-      <p class="workflow__eyebrow">
-        <span class="workflow__eyebrow-index">01</span>
-        <span class="workflow__eyebrow-rule" aria-hidden="true"></span>
-        <span>Full-stack development</span>
-      </p>
-      <h2 id="web-title" class="workflow__title">Web <em>systems</em></h2>
-      <p class="workflow__lede">
-        I built multi-step approval workflows for HR teams and automated personnel
-        reporting. Try following one request from submission to a final decision.
-      </p>
-    </header>
-
-    <div class="workflow__grid">
-      <article class="ledger" aria-labelledby="sim-title">
-        <div class="ledger__head">
-          <div>
-            <p class="ledger__kicker">Interactive example</p>
-            <h3 id="sim-title" class="ledger__title">Leave approval request</h3>
-          </div>
-          <p class="ledger__fictional">
-            <span aria-hidden="true">&#10022;</span> Fictional scenario for demonstration.
-            No real people, dates, or records.
-          </p>
-        </div>
-
-        <dl class="ledger__facts" aria-label="Example request details">
-          <div class="ledger__fact">
-            <dt>Requester</dt>
-            <dd>Jordan Vale <span class="ledger__muted">(fictional)</span></dd>
-          </div>
-          <div class="ledger__fact">
-            <dt>Request</dt>
-            <dd>Annual leave, 3 days</dd>
-          </div>
-          <div class="ledger__fact">
-            <dt>Reference</dt>
-            <dd>HR-000-DEMO</dd>
-          </div>
-        </dl>
-
-        <div class="ledger__body">
-          <ol class="steps" data-steps>
-            <li class="step is-done" data-step="0">
-              <span class="step__marker" aria-hidden="true">
-                <span class="step__dot"></span>
-              </span>
-              <div class="step__content">
-                <div class="step__top">
-                  <p class="step__role">Requester</p>
-                  <p class="step__state" data-state>Submitted</p>
-                </div>
-                <p class="step__title">Request submitted</p>
-                <p class="step__desc">Dates and leave balance captured in the form.</p>
-              </div>
-            </li>
-
-            <li class="step is-current" data-step="1" aria-current="step">
-              <span class="step__marker" aria-hidden="true">
-                <span class="step__dot"></span>
-              </span>
-              <div class="step__content">
-                <div class="step__top">
-                  <p class="step__role">People Ops</p>
-                  <p class="step__state" data-state>Awaiting review</p>
-                </div>
-                <p class="step__title">Check dates &amp; team cover</p>
-                <p class="step__desc">Confirm cover is in place and policy is met.</p>
-              </div>
-            </li>
-
-            <li class="step" data-step="2">
-              <span class="step__marker" aria-hidden="true">
-                <span class="step__dot"></span>
-              </span>
-              <div class="step__content">
-                <div class="step__top">
-                  <p class="step__role">Finance</p>
-                  <p class="step__state" data-state>Not started</p>
-                </div>
-                <p class="step__title">Confirm cost centre</p>
-                <p class="step__desc">Verify the budget code against the team ledger.</p>
-              </div>
-            </li>
-
-            <li class="step" data-step="3">
-              <span class="step__marker" aria-hidden="true">
-                <span class="step__dot"></span>
-              </span>
-              <div class="step__content">
-                <div class="step__top">
-                  <p class="step__role">Outcome</p>
-                  <p class="step__state" data-state>Not started</p>
-                </div>
-                <p class="step__title">Record final decision</p>
-                <p class="step__desc">The outcome is logged and shared with the requester.</p>
-              </div>
-            </li>
-          </ol>
-
-          <div class="ledger__panel">
-            <p class="status" data-status tabindex="-1" role="status" aria-live="polite">
-              <span class="status__label">Current stage</span>
-              <span class="status__text" data-status-text>People Ops review</span>
-            </p>
-
-            <div class="ledger__actions" data-actions hidden>
-              <button type="button" class="btn btn--ink" data-approve>Approve</button>
-              <button type="button" class="btn btn--line" data-reject>Reject</button>
-              <button type="button" class="btn btn--quiet" data-reset>Reset</button>
-            </div>
-
-            <p class="ledger__fallback">
-              <noscript>
-                JavaScript is off, so the buttons are hidden. The four steps above show
-                the approval path: Requester, People Ops, Finance, then Outcome.
-              </noscript>
-            </p>
-
-            <div class="trail" data-trail-wrap hidden>
-              <h4 class="trail__title">Decision trail</h4>
-              <ul class="trail__list" data-trail aria-label="Decision trail"></ul>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <aside class="notes" aria-label="How the system works">
-        <p class="notes__index" aria-hidden="true">Ledger / 01</p>
-        <h3 class="notes__title">Every hand-off leaves a line.</h3>
-        <ul class="notes__list">
-          <li>
-            <span class="notes__num">A</span>
-            <div>
-              <p class="notes__head">Role-based steps</p>
-              <p class="notes__copy">Each reviewer sees only the decision that belongs to them.</p>
-            </div>
-          </li>
-          <li>
-            <span class="notes__num">B</span>
-            <div>
-              <p class="notes__head">Decisions that stick</p>
-              <p class="notes__copy">Approvals move forward; a rejection ends the path cleanly.</p>
-            </div>
-          </li>
-          <li>
-            <span class="notes__num">C</span>
-            <div>
-              <p class="notes__head">Built for HR reporting</p>
-              <p class="notes__copy">Personnel reporting runs from the same structured record.</p>
-            </div>
-          </li>
-        </ul>
-        <p class="notes__foot">Approval rules are illustrative and simplified.</p>
-      </aside>
+<section id="web" aria-labelledby="web-title">
+  <header>
+    <div class="scene" aria-hidden="true">
+      {[0,1,2].map(i => <img class="office" alt="" loading="lazy" decoding="async" width="1440" height="752" src={`/office-${i}.webp`} />)}
     </div>
-  </div>
+    <div class="lead">
+      <small>01 &nbsp; / &nbsp; Full-stack development</small>
+      <h2 id="web-title">Web<br/><em>systems.</em></h2>
+      <p>I built multi-step approval workflows for HR teams and automated personnel reporting. Follow a request through two rounds of review.</p>
+    </div>
+  </header>
+  <article aria-labelledby="sim-title">
+    <div class="bar"><small>Approval desk</small><span>Fictional example</span></div>
+    <div class="desk">
+      <div class="folder">
+        <small>Request / HR-000</small>
+        <h3 id="sim-title">Annual leave</h3>
+        <div class="person"><span aria-hidden="true">JV</span> Jordan Vale</div>
+        <dl>
+          <div><dt>Requested</dt><dd>3 days</dd></div>
+          <div><dt>Available</dt><dd>8 days</dd></div>
+        </dl>
+      </div>
+      <div class="review">
+        <ol class="route" aria-label="Approval stages">
+          {stages.map((stage,i) => <li data-step data-state={i===0?'done':i===1?'current':'waiting'}><b>{i+1}</b>{stage}</li>)}
+        </ol>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <h4 data-status-text tabindex="-1">People Ops review</h4>
+          <p data-help>Check team cover and leave balance. Approval sends the request to Finance for a payroll check.</p>
+        </div>
+        <div class="actions" hidden>
+          <button data-approve>Approve →</button><button data-reject>Reject</button><button data-reset>↺ Reset</button>
+        </div>
+        <noscript>Finance approval completes the record. Rejection at either step closes the request.</noscript>
+      </div>
+    </div>
+    <div class="history"><small>Activity</small><ol data-trail><li>Jordan submitted the request</li></ol></div>
+  </article>
 </section>
-
 <style>
-  .workflow {
-    --ivory: #f6efe0;
-    --ivory-deep: #efe5d1;
-    --paper: #fbf7ec;
-    --ink: #1c1a15;
-    --ink-soft: #4b4437;
-    --ink-faint: #7c715f;
-    --rule: #d6c8ad;
-    --rule-strong: #b9a684;
-    --rust: #9b4526;
-    --moss: #3f5a3a;
-    --amber: #8a5a12;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --sans: "Space Grotesk Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-    --mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-
-    background: var(--ivory);
-    color: var(--ink);
-    font-family: var(--sans);
-    padding: 0 clamp(1rem, 5vw, 4rem) 6rem;
-    overflow-x: clip;
-    position: relative;
-  }
-
-  .workflow *,
-  .workflow *::before,
-  .workflow *::after {
-    box-sizing: border-box;
-  }
-
-  .workflow::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(28, 26, 21, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(28, 26, 21, 0.035) 1px, transparent 1px);
-    background-size: 3.25rem 3.25rem;
-    mask-image: linear-gradient(to bottom, black, transparent 70%);
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent 70%);
-  }
-
-  .workflow__inner {
-    position: relative;
-    max-width: 74rem;
-    margin-inline: auto;
-  }
-
-  .workflow__header {
-    position:relative;
-    isolation:isolate;
-    display:grid;
-    align-content:center;
-    gap:1.6rem;
-    min-height:clamp(480px,46vw,720px);
-    padding-block:4rem;
-  }
-  .office,.workflow__header::before {
-    position:absolute;
-    inset:0 auto 0 50%;
-    transform:translateX(-50%);
-    width:100vw;
-    max-width:none;
-    height:100%;
-    object-fit:cover;
-    z-index:-2;
-  }
-  .workflow__header::before {
-    content:'';
-    z-index:-1;
-    background:linear-gradient(0deg,var(--ivory),transparent 20%),linear-gradient(90deg,var(--ivory) 4%,#f6efe0f5 28%,#f6efe0d4 41%,transparent 68%);
-  }
-  @media(max-width: 800px){
-    .workflow__header { padding:16rem 0 1rem; gap:1rem; }
-    .office {height:19rem;object-position:65% 50%}
-    .workflow__header::before {background:linear-gradient(transparent 8rem,var(--ivory) 18rem)}
-  }
-
-  .workflow__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  .workflow__eyebrow-index {
-    color: var(--rust);
-    font-weight: 700;
-  }
-
-  .workflow__eyebrow-rule {
-    width: 2.5rem;
-    height: 1px;
-    background: var(--rule-strong);
-    flex: none;
-  }
-
-  .workflow__title {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 500;
-    font-size: clamp(4rem, 10vw, 9.5rem);
-    line-height: 0.86;
-    letter-spacing: -0.045em;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
-
-  .workflow__title em {
-    display:block;
-    font-style: italic;
-    font-weight: 400;
-    color: var(--rust);
-  }
-
-  .workflow__lede {
-    margin: 0;
-    max-width: min(100%, 34rem);
-    @media(min-width:801px){ max-width:min(38vw,30rem); }
-    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
-    line-height: 1.6;
-    color: var(--ink-soft);
-    text-wrap: pretty;
-  }
-
-  .workflow__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 3.5rem);
-    padding-top: clamp(2rem, 4vw, 3.25rem);
-  }
-
-  @media (min-width: 62rem) {
-    .workflow__grid {
-      grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr);
-      align-items: start;
-    }
-  }
-
-  /* ---------- Ledger card ---------- */
-  .ledger {
-    background: var(--paper);
-    border: 1px solid var(--rule-strong);
-    border-radius: 2px;
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.7) inset,
-      0 18px 40px -30px rgba(40, 30, 15, 0.45);
-    overflow: hidden;
-  }
-
-  .ledger__head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: clamp(1.1rem, 3vw, 1.75rem);
-    background:
-      linear-gradient(180deg, rgba(239, 229, 209, 0.65), rgba(251, 247, 236, 0));
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .ledger__kicker {
-    margin: 0 0 0.35rem;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--rust);
-  }
-
-  .ledger__title {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 500;
-    font-size: clamp(1.55rem, 3.2vw, 2.1rem);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-  }
-
-  .ledger__fictional {
-    margin: 0;
-    max-width: 15rem;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    line-height: 1.55;
-    color: var(--ink-faint);
-  }
-
-  .ledger__fictional span {
-    color: var(--rust);
-  }
-
-  .ledger__facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-    margin: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .ledger__fact {
-    padding: 0.85rem clamp(1.1rem, 3vw, 1.75rem);
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    margin-bottom: -1px;
-  }
-
-  .ledger__fact:last-child {
-    border-right: 0;
-  }
-
-  .ledger__fact dt {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    margin-bottom: 0.25rem;
-  }
-
-  .ledger__fact dd {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  .ledger__muted {
-    color: var(--ink-faint);
-    font-size: 0.78rem;
-  }
-
-  .ledger__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 48rem) {
-    .ledger__body {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    }
-  }
-
-  .steps {
-    list-style: none;
-    margin: 0;
-    padding: clamp(0.5rem, 2vw, 0.9rem) 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  @media (min-width: 48rem) {
-    .steps {
-      border-bottom: 0;
-      border-right: 1px solid var(--rule);
-    }
-  }
-
-  .step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.9rem minmax(0, 1fr);
-    gap: 0.85rem;
-    padding: 0.95rem clamp(1.1rem, 3vw, 1.75rem);
-    color: var(--ink-faint);
-    transition: background-color 180ms ease, color 180ms ease;
-  }
-
-  .step + .step::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: calc(clamp(1.1rem, 3vw, 1.75rem) + 0.9rem);
-    right: clamp(1.1rem, 3vw, 1.75rem);
-    height: 1px;
-    background: var(--rule);
-  }
-
-  .step__marker {
-    position: relative;
-    display: flex;
-    justify-content: center;
-  }
-
-  .step__dot {
-    position: relative;
-    z-index: 1;
-    margin-top: 0.3rem;
-    width: 0.72rem;
-    height: 0.72rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--rule-strong);
-    background: var(--paper);
-    flex: none;
-  }
-
-  .step + .step .step__marker::before {
-    content: "";
-    position: absolute;
-    top: -0.95rem;
-    bottom: calc(100% - 0.3rem);
-    left: 50%;
-    width: 1px;
-    background: var(--rule);
-    transform: translateX(-50%);
-  }
-
-  .step__content {
-    min-width: 0;
-  }
-
-  .step__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 0.75rem;
-    margin-bottom: 0.3rem;
-  }
-
-  .step__role {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .step__state {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-
-  .step__title {
-    margin: 0 0 0.2rem;
-    font-family: var(--serif);
-    font-size: 1.1rem;
-    line-height: 1.25;
-    color: inherit;
-  }
-
-  .step__desc {
-    margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--ink-faint);
-  }
-
-  .step.is-current {
-    background: linear-gradient(90deg, rgba(155, 69, 38, 0.08), rgba(155, 69, 38, 0));
-    color: var(--ink);
-  }
-
-  .step.is-current .step__marker .step__dot {
-    border-color: var(--rust);
-    background: var(--rust);
-    box-shadow: 0 0 0 3px var(--ivory), 0 0 0 4.5px rgba(155, 69, 38, 0.45);
-  }
-
-  .step.is-current .step__state {
-    color: var(--rust);
-    font-weight: 700;
-  }
-
-  .step.is-done {
-    color: var(--ink-soft);
-  }
-
-  .step.is-done .step__marker .step__dot {
-    border-color: var(--moss);
-    background: var(--moss);
-  }
-
-  .step.is-done .step__marker .step__dot::after {
-    content: "";
-    position: absolute;
-    left: 0.17rem;
-    top: 0.04rem;
-    width: 0.22rem;
-    height: 0.36rem;
-    border-right: 1.5px solid var(--paper);
-    border-bottom: 1.5px solid var(--paper);
-    transform: rotate(42deg);
-  }
-
-  .step.is-done .step__state {
-    color: var(--moss);
-  }
-
-  .step.is-rejected {
-    background: linear-gradient(90deg, rgba(155, 69, 38, 0.1), rgba(155, 69, 38, 0));
-    color: var(--ink);
-  }
-
-  .step.is-rejected .step__marker .step__dot {
-    border-color: var(--rust);
-    background: var(--rust);
-  }
-
-  .step.is-rejected .step__state {
-    color: var(--rust);
-    font-weight: 700;
-  }
-
-  .step.is-skipped {
-    opacity: 0.55;
-  }
-
-  /* ---------- Panel ---------- */
-  .ledger__panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    padding: clamp(1.1rem, 3vw, 1.75rem);
-    min-width: 0;
-  }
-
-  .status {
-    margin: 0;
-    padding: 0.85rem 0.95rem;
-    border: 1px dashed var(--rule-strong);
-    border-radius: 2px;
-    background: rgba(239, 229, 209, 0.4);
-    display: grid;
-    gap: 0.2rem;
-  }
-
-  .status:focus {
-    outline: none;
-  }
-
-  .status:focus-visible {
-    outline: 2px solid var(--rust);
-    outline-offset: 2px;
-  }
-
-  .status__label {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .status__text {
-    font-family: var(--serif);
-    font-size: 1.15rem;
-    line-height: 1.3;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
-
-  .status[data-tone="approved"] {
-    border-style: solid;
-    border-color: var(--moss);
-    background: rgba(63, 90, 58, 0.08);
-  }
-
-  .status[data-tone="approved"] .status__text {
-    color: var(--moss);
-  }
-
-  .status[data-tone="rejected"] {
-    border-style: solid;
-    border-color: var(--rust);
-    background: rgba(155, 69, 38, 0.08);
-  }
-
-  .status[data-tone="rejected"] .status__text {
-    color: var(--rust);
-  }
-
-  .ledger__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .ledger__actions[hidden] {
-    display: none;
-  }
-
-  .btn {
-    appearance: none;
-    font-family: var(--sans);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    padding: 0.72rem 1.05rem;
-    border-radius: 2px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-    touch-action: manipulation;
-    min-height: 2.75rem;
-  }
-
-  .btn:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  .btn--ink {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
-
-  .btn--ink:hover {
-    background: var(--rust);
-    border-color: var(--rust);
-  }
-
-  .btn--line {
-    background: transparent;
-    color: var(--rust);
-    border-color: var(--rust);
-  }
-
-  .btn--line:hover {
-    background: rgba(155, 69, 38, 0.08);
-  }
-
-  .btn--quiet {
-    background: transparent;
-    color: var(--ink-soft);
-    border-color: transparent;
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    padding-inline: 0.55rem;
-  }
-
-  .btn--quiet:hover {
-    color: var(--ink);
-    background: rgba(28, 26, 21, 0.05);
-  }
-
-  .btn[disabled] {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .ledger__fallback {
-    margin: 0;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--ink-faint);
-  }
-
-  .ledger__fallback:empty {
-    display: none;
-  }
-
-  .trail {
-    border-top: 1px solid var(--rule);
-    padding-top: 0.95rem;
-  }
-
-  .trail[hidden] {
-    display: none;
-  }
-
-  .trail__title {
-    margin: 0 0 0.5rem;
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .trail__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.35rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    line-height: 1.5;
-    color: var(--ink-soft);
-  }
-
-  .trail__list li {
-    display: grid;
-    grid-template-columns: 1.1rem minmax(0, 1fr);
-    gap: 0.35rem;
-    overflow-wrap: anywhere;
-  }
-
-  .trail__list li::before {
-    content: "\2192";
-    color: var(--rust);
-  }
-
-  /* ---------- Notes ---------- */
-  .notes {
-    border-top: 1px solid var(--ink);
-    padding-top: 1.1rem;
-    min-width: 0;
-  }
-
-  .notes__index {
-    margin: 0 0 1.1rem;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .notes__title {
-    margin: 0 0 1.4rem;
-    font-family: var(--serif);
-    font-weight: 500;
-    font-size: clamp(1.7rem, 3.4vw, 2.35rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .notes__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-  }
-
-  .notes__list li {
-    display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding: 0.95rem 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .notes__num {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 1.05rem;
-    line-height: 1.3;
-    color: var(--rust);
-  }
-
-  .notes__head {
-    margin: 0 0 0.2rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-
-  .notes__copy {
-    margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .notes__foot {
-    margin: 1.2rem 0 0;
-    font-family: var(--mono);
-    font-size: 0.66rem;
-    line-height: 1.55;
-    letter-spacing: 0.02em;
-    color: var(--ink-faint);
-  }
-
-  @media (max-width: 22rem) {
-    .workflow {
-      padding-inline: 0.85rem;
-    }
-
-    .workflow__eyebrow {
-      gap: 0.55rem;
-      letter-spacing: 0.1em;
-    }
-
-    .step {
-      grid-template-columns: 1.5rem minmax(0, 1fr);
-      gap: 0.6rem;
-    }
-
-    .step + .step::before {
-      left: calc(clamp(1.1rem, 3vw, 1.75rem) + 0.7rem);
-    }
-
-    .ledger__facts {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .ledger__fact {
-      border-right: 0;
-    }
-
-    .ledger__actions .btn {
-      flex: 1 1 auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .step,
-    .btn {
-      transition: none;
-    }
+  section { --ink:#291b35; --paper:#fff9ed; color:var(--ink); background:#f6efe0; padding-bottom:clamp(4rem,9vw,9rem); }
+  header {position:relative;isolation:isolate;min-height:clamp(520px,48vw,760px);display:grid;align-items:center}
+  .scene,.scene::after {position:absolute;inset:0;overflow:hidden;z-index:-1}
+  .office {position:absolute;inset:-5%;width:110%;height:110%;max-width:none;object-fit:cover;object-position:62% 50%}
+  .scene::after {content:'';z-index:0;background:linear-gradient(0deg,#f6efe0,transparent 22%),linear-gradient(90deg,#f6efe0 3%,#f6efe0ed 31%,#f6efe0bf 43%,transparent 68%)}
+  .lead,article {width:min(88%,1160px);margin-inline:auto}
+  .lead {padding:4rem 0 7rem}
+  small {text-transform:uppercase;letter-spacing:.105em;font:700 .78rem 'Space Grotesk Variable',sans-serif;letter-spacing:.1em}
+  h2,h3,h4 {font-family:'Archivo Variable',sans-serif;letter-spacing:-.055em;line-height:1.03;font-weight:760}
+  h2 {font-size:clamp(4rem,9.6vw,9rem);line-height:.86;margin:1.6rem 0;letter-spacing:-.08em}
+  em {color:#ac381f;font-style:normal}
+  .lead p {max-width:min(38vw,28rem);font-size:clamp(1rem,1.45vw,1.2rem)}
+  article {position:relative;margin-top:-4rem;background:var(--paper);border-radius:24px;box-shadow:0 22px 60px #5a281819,0 3px 0 #cfbfa9;overflow:hidden}
+  .bar,.history,.person,.actions,dl,.history ol {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .bar {background:var(--ink);color:#fff6dc;justify-content:space-between;padding:1rem 4%;font-size:.88rem}
+  .bar small {color:#ffc684}
+  .desk {display:grid;grid-template-columns:36% 1fr;gap:5%;padding:4%}
+  .folder {background:#ffd694;position:relative;margin-top:1rem;padding:clamp(20px,2.2vw,36px);border-radius:0 16px 16px 16px;box-shadow:0 4px #e7ad67;align-self:start}
+  .folder::before {content:'';position:absolute;bottom:99%;left:0;width:44%;height:1rem;background:#ffd694;clip-path:polygon(0 0,85% 0,100% 100%,0 100%);border-top-left-radius:12px}
+  h3,h4 {font-size:clamp(1.7rem,3vw,2.8rem);margin:.6rem 0}
+  .person {margin:1.6rem 0;font-weight:650}
+  .person span {display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:#97391e;color:white;font-size:.9rem}
+  dl {border-top:1px solid #291b3540;padding-top:1rem;justify-content:space-between}
+  dt,.history {font-size:.94rem} dd {font-weight:700;font-size:1.3rem}
+  .route {display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:2rem}
+  .route li {display:grid;justify-items:center;position:relative;gap:.5rem;font-size:clamp(.75rem,1.1vw,.95rem);text-align:center}
+  .route li:not(:last-child)::before {content:'';position:absolute;left:50%;top:18px;width:100%;height:2px;background:#dcd4c7}
+  b {position:relative;display:grid;place-items:center;border:1px solid #aea198;background:var(--paper);border-radius:50%;width:38px;height:38px}
+  [data-state=current] b {background:var(--ink);color:white;outline:3px solid #ffb467;outline-offset:2px}
+  [data-state=done] b {background:#176451;color:white}
+  [data-state=failed] b {background:#ac381f;color:white}
+  .review p {color:#564858;font-size:1rem;max-width:54ch}
+  .actions {margin-top:1.5rem;gap:.6rem}
+  button {padding:.65rem 1.15rem;min-height:44px;background:#f3e5d6;border-radius:12px;font-size:1rem;font-weight:650}
+  [data-approve] {background:#176451;color:white}
+  [data-reject] {color:#8f301d}
+  [data-reset] {background:none;margin-left:auto}
+  button:hover {background:var(--ink);color:white}
+  button:focus-visible {outline-color:var(--ink)}
+  .history {padding:1.3rem 4%;border-top:1px solid #e5d6c4}
+  .history ol {gap:.4rem 1rem}
+  .history li::before {content:'→ ';color:#a43521}
+  @media(max-width:800px){
+    .scene {height:clamp(240px,55vw,380px)}
+    .scene::after {background:linear-gradient(transparent 40%,#f6efe0 98%)}
+    .lead {padding:clamp(200px,46vw,310px) 0 6rem}
+    .lead p {max-width:38ch}
+    .desk {grid-template-columns:100%;gap:2rem;padding:6%}
+    .bar,.history {padding:1rem 6%;gap:.5rem}
+    article {width:92%}
+    .route {margin-bottom:1.3rem}
+    button {padding:.5rem .8rem}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not(.reading) body:not(:has(.cover.paused))) .office {translate:calc(var(--dx,0px)*var(--depth)) calc(var(--dy,0px)*var(--depth));transition:translate .32s ease-out}
+    .office:nth-child(1){--depth:-.25}
+    .office:nth-child(2){--depth:.4}
+    .office:nth-child(3){--depth:1}
   }
 </style>
-
 <script>
-  type StepKind = "pending" | "current" | "done" | "rejected" | "skipped";
-
-  const section = document.querySelector<HTMLElement>("#web");
-  if (section) {
-    const steps = Array.from(section.querySelectorAll<HTMLLIElement>("[data-step]"));
-    const approveBtn = section.querySelector<HTMLButtonElement>("[data-approve]");
-    const rejectBtn = section.querySelector<HTMLButtonElement>("[data-reject]");
-    const resetBtn = section.querySelector<HTMLButtonElement>("[data-reset]");
-    const actions = section.querySelector<HTMLElement>("[data-actions]");
-    const statusEl = section.querySelector<HTMLElement>("[data-status]");
-    const statusText = section.querySelector<HTMLElement>("[data-status-text]");
-    const trailWrap = section.querySelector<HTMLElement>("[data-trail-wrap]");
-    const trail = section.querySelector<HTMLUListElement>("[data-trail]");
-
-    if (
-      steps.length === 4 &&
-      approveBtn &&
-      rejectBtn &&
-      resetBtn &&
-      actions &&
-      statusEl &&
-      statusText &&
-      trailWrap &&
-      trail
-    ) {
-      type Outcome = null | "approved" | "rejected";
-
-      let current = 1;
-      let outcome: Outcome = null;
-      let log: string[] = [];
-
-      const stateCopy: Record<StepKind, string> = {
-        pending: "Not started",
-        current: "Awaiting review",
-        done: "Approved",
-        rejected: "Rejected",
-        skipped: "Not reached",
-      };
-
-      function paintStep(index: number, kind: StepKind) {
-        const li = steps[index];
-        li.classList.remove(
-          "is-current",
-          "is-done",
-          "is-rejected",
-          "is-skipped",
-        );
-        if (kind === "current") li.classList.add("is-current");
-        if (kind === "done") li.classList.add("is-done");
-        if (kind === "rejected") li.classList.add("is-rejected");
-        if (kind === "skipped") li.classList.add("is-skipped");
-
-        if (kind === "current") {
-          li.setAttribute("aria-current", "step");
-        } else {
-          li.removeAttribute("aria-current");
-        }
-
-        const state = li.querySelector<HTMLElement>("[data-state]");
-        if (state) state.textContent = stateCopy[kind];
-      }
-
-      function render() {
-        if (outcome === "approved") {
-          paintStep(0, "done");
-          paintStep(1, "done");
-          paintStep(2, "done");
-          paintStep(3, "done");
-          statusText!.textContent = "Approved \u2014 request logged for HR reporting.";
-          statusEl!.dataset.tone = "approved";
-        } else if (outcome === "rejected") {
-          paintStep(0, "done");
-          paintStep(1, current === 1 ? "rejected" : "done");
-          paintStep(2, current === 2 ? "rejected" : "skipped");
-          paintStep(3, "skipped");
-          statusText!.textContent =
-            "Rejected by " +
-            (current === 1 ? "People Ops" : "Finance") +
-            " \u2014 the request is closed. Reset to try again.";
-          statusEl!.dataset.tone = "rejected";
-        } else {
-          paintStep(0, "done");
-          paintStep(1, current === 1 ? "current" : "done");
-          paintStep(2, current === 2 ? "current" : "pending");
-          paintStep(3, "pending");
-          statusText!.textContent =
-            current === 1 ? "People Ops review" : "Finance review";
-          delete statusEl!.dataset.tone;
-        }
-
-        // The requester step records submission rather than an approval.
-        const step0State = steps[0].querySelector<HTMLElement>("[data-state]");
-        if (step0State) step0State.textContent = "Submitted";
-
-        // Decision trail.
-        trail!.replaceChildren();
-        trailWrap!.hidden = log.length === 0;
-        for (const entry of log) {
-          const item = document.createElement("li");
-          item.textContent = entry;
-          trail!.appendChild(item);
-        }
-
-        // Actions.
-        actions!.hidden = false;
-        const finished = outcome !== null;
-        approveBtn!.hidden = finished;
-        rejectBtn!.hidden = finished;
-        resetBtn!.disabled = log.length === 0;
-        actions!.setAttribute("data-finished", finished ? "true" : "false");
-      }
-
-      function focusStatus() {
-        statusEl!.focus({ preventScroll: true });
-      }
-
-      approveBtn.addEventListener("click", () => {
-        if (outcome !== null) return;
-        if (current === 1) {
-          log = [...log, "People Ops approved"];
-          current = 2;
-          render();
-          focusStatus();
-        } else if (current === 2) {
-          log = [...log, "Finance approved", "Outcome: approved"];
-          outcome = "approved";
-          render();
-          focusStatus();
-        }
-      });
-
-      rejectBtn.addEventListener("click", () => {
-        if (outcome !== null) return;
-        const role = current === 1 ? "People Ops" : "Finance";
-        log = [...log, role + " rejected", "Outcome: rejected"];
-        outcome = "rejected";
-        render();
-        focusStatus();
-      });
-
-      resetBtn.addEventListener("click", () => {
-        current = 1;
-        outcome = null;
-        log = [];
-        render();
-        approveBtn.focus({ preventScroll: true });
-      });
-
-      render();
-    }
+  const section = document.querySelector<HTMLElement>('#web')!;
+  const header = section.querySelector('header')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let x = 0, y = 0, frame = 0;
+  function update() {
+    frame = 0;
+    const rect = header.getBoundingClientRect();
+    if (reduce.matches || rect.bottom < 0 || rect.top > innerHeight) return;
+    const progress = (innerHeight - rect.top) / (innerHeight + rect.height);
+    header.style.setProperty('--dx', x * Math.min(12,rect.width*.025) + 'px');
+    header.style.setProperty('--dy', ((progress-.5)*12 + y*4) + 'px');
   }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  header.onpointermove = event => {
+    if (event.pointerType !== 'mouse') return;
+    const rect = header.getBoundingClientRect();
+    x = 2*(event.clientX-rect.left)/rect.width-1;
+    y = 2*(event.clientY-rect.top)/rect.height-1;
+    schedule();
+  };
+  header.onpointerleave = () => { x = y = 0; schedule(); };
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { window.addEventListener('scroll',schedule,{passive:true}); schedule(); }
+    else window.removeEventListener('scroll',schedule);
+  }).observe(header);
+
+  const approve = section.querySelector<HTMLButtonElement>('[data-approve]')!;
+  const reject = section.querySelector<HTMLButtonElement>('[data-reject]')!;
+  const status = section.querySelector<HTMLElement>('[data-status-text]')!;
+  const trail = section.querySelector('[data-trail]')!;
+  const steps = section.querySelectorAll<HTMLElement>('[data-step]');
+  const reviewers = ['People Ops','Finance'];
+  const instructions = [section.querySelector('[data-help]')!.textContent!, 'Check the payroll period. Approve to record the leave or reject to close the request.'];
+  let index = 0;
+  function render(rejected = false) {
+    const finished = rejected || index === reviewers.length;
+    approve.hidden = reject.hidden = finished;
+    status.textContent = rejected ? 'Rejected by ' + reviewers[index] : finished ? 'Approved · Leave recorded' : reviewers[index] + ' review';
+    section.querySelector('[data-help]')!.textContent = rejected ? 'Review stopped. No leave was deducted.' : finished ? 'Three days recorded for HR reporting. Five days remain.' : instructions[index];
+    steps.forEach((step,i) => {
+      const current = i === index+1;
+      const done = i < index+1 || (!rejected && finished);
+      step.dataset.state = done ? 'done' : current ? (rejected ? 'failed' : 'current') : 'waiting';
+      step.querySelector('b')!.textContent = done ? '✓' : current && rejected ? '×' : String(i+1);
+      if (current && !finished) step.setAttribute('aria-current','step');
+      else step.removeAttribute('aria-current');
+    });
+  }
+  function decide(approved:boolean) {
+    const event = document.createElement('li');
+    event.textContent = reviewers[index] + (approved ? ' approved' : ' rejected');
+    trail.append(event);
+    if (approved) index++;
+    render(!approved);
+    if (approve.hidden) status.focus({preventScroll:true});
+  }
+  approve.onclick = () => decide(true);
+  reject.onclick = () => decide(false);
+  section.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = () => {
+    index = 0;
+    trail.replaceChildren(trail.firstElementChild!);
+    render();
+    approve.focus({preventScroll:true});
+  };
+  section.querySelector<HTMLElement>('.actions')!.hidden = false;
+  render();
 </script>
