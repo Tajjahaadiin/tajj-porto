@@ -1,81 +1,40 @@
 ---
+import '@fontsource-variable/space-grotesk/index.css';
 import '../styles/global.css';
+const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 ---
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tajjuddiin Auliya Ahaadiin — Software Engineer</title>
-  <meta name="description" content="Tajjuddiin Auliya Ahaadiin builds web applications and interactive 3D experiences.">
-
+  <meta name="description" content="Software engineer working on web applications and interactive 3D experiences." />
 </head>
 <body>
   <header>
-    <strong>Tajjuddiin Auliya Ahaadiin</strong>
-    <nav aria-label="Main">
-      <a href="#work">Work</a><a href="#about">About</a>
-      <a href="https://www.linkedin.com/in/tajjahaadiin/">LinkedIn ↗</a>
-    </nav>
+    <strong>Software Engineer</strong>
+    <nav><a href="#work">Work</a><a href={contact}>LinkedIn ↗</a></nav>
   </header>
   <main>
-    <section class="hero">
-      <div>
-        <small>Software Engineer</small>
-        <h1>I build web applications and <em>interactive 3D</em> experiences.</h1>
-        <a href="#about">Explore my background ↓</a>
-      </div>
-      <figure>
-        <svg viewBox="0 0 460 410" aria-hidden="true">
-          <defs><ellipse id="ring" cx="230" cy="205" rx="201" ry="76"/></defs>
-          <g fill="none" stroke="currentColor" stroke-width="2.6">
-            <use href="#ring" transform="rotate(-62 230 205)"/>
-            <use href="#ring" transform="rotate(-58 230 205)"/>
-            <use href="#ring" transform="rotate(-54 230 205)"/>
-            <use href="#ring" transform="rotate(-50 230 205)"/>
-            <use href="#ring" transform="rotate(-46 230 205)"/>
-            <use href="#ring" transform="rotate(-42 230 205)"/>
-            <use href="#ring" transform="rotate(-38 230 205)"/>
-            <use href="#ring" transform="rotate(-34 230 205)"/>
-            <use href="#ring" transform="rotate(-30 230 205)"/>
-            <use href="#ring" transform="rotate(-26 230 205)"/>
-            <use href="#ring" transform="rotate(-22 230 205)"/>
-            <use href="#ring" transform="rotate(-18 230 205)"/>
-            <use href="#ring" transform="rotate(-14 230 205)"/>
-            <use href="#ring" transform="rotate(-10 230 205)"/>
-            <use href="#ring" transform="rotate(-6 230 205)"/>
-            <use href="#ring" transform="rotate(-2 230 205)"/>
-            <use href="#ring" transform="rotate(2 230 205)"/>
-            <use href="#ring" transform="rotate(6 230 205)"/>
-            <use href="#ring" transform="rotate(10 230 205)"/>
-            <use href="#ring" transform="rotate(14 230 205)"/>
-            <use href="#ring" transform="rotate(18 230 205)"/>
-            <use href="#ring" transform="rotate(22 230 205)"/>
-            <use href="#ring" transform="rotate(26 230 205)"/>
-            <use href="#ring" transform="rotate(30 230 205)"/>
-            <use href="#ring" transform="rotate(34 230 205)"/>
-            <use href="#ring" transform="rotate(38 230 205)"/>
-            <use href="#ring" transform="rotate(42 230 205)"/>
-            <use href="#ring" transform="rotate(46 230 205)"/>
-            <use href="#ring" transform="rotate(50 230 205)"/>
-            <use href="#ring" transform="rotate(54 230 205)"/>
-            <use href="#ring" transform="rotate(58 230 205)"/>
-            <use href="#ring" transform="rotate(62 230 205)"/>
-          </g>
-          <circle cx="230" cy="205" r="28" fill="#ff5025"/>
-        </svg>
-        <figcaption>Rotational study · 32 ellipses × 4°</figcaption>
-      </figure>
-    </section>
-    <section id="work">
-      <h2>Selected Works</h2>
-      <p>Project write-ups are in progress.</p>
-    </section>
-    <section id="about">
-      <h2>About</h2>
-      <p>I’ve built multi-step approval workflows for HR teams and connected a Unity exhibition to the browser using JavaScript.</p>
-    </section>
+    <div class="poster">
+      <h1><span>Tajjuddiin</span> <span>Auliya</span> <span>Ahaadiin</span></h1>
+      <svg viewBox="0 0 1000 480" aria-hidden="true" fill="none" stroke="currentColor">
+        <g class="steps" stroke-width="4">
+          <path d="M4 295H86V234H176V174H265V147H760V90H823" />
+          {[ [86,295],[176,234],[265,174] ].map(([x,y]) => <rect x={x-10} y={y-10} width="20" height="20" fill="currentColor" />)}
+        </g>
+        <g class="volume">
+          {Array.from({length:24},(_,i) => <rect x="830" y="26" width="130" height="130" transform={'rotate(' + i * 3.75 + ' 895 91)'} />)}
+        </g>
+      </svg>
+      <a class="web" href="#web">01 / Web systems ↓</a>
+      <a class="space" href="#space">02 / Interactive 3D ↓</a>
+    </div>
+    <section id="web"><h2>01 / Web systems</h2><p>I built multi-step approval workflows for HR teams and automated the consolidation of personnel data into reports.</p></section>
+    <section id="space"><h2>02 / Interactive 3D</h2><p>I programmed exhibit interactions in Unity and connected a virtual exhibition to the browser using JavaScript.</p></section>
+    <section id="work"><h2>Selected Works</h2><p>Project write-ups are in progress.</p></section>
   </main>
-  <footer><a href="https://www.linkedin.com/in/tajjahaadiin/">Connect on LinkedIn ↗</a></footer>
+  <footer><a href={contact}>Connect on LinkedIn ↗</a></footer>
 </body>
 </html>
