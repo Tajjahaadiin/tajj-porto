@@ -40,7 +40,15 @@ links.forEach((link, index) => {
     const rect = link.getBoundingClientRect();
     const left = Math.min(innerWidth - tip.offsetWidth - 12, Math.max(12,rect.left+(rect.width-tip.offsetWidth)/2));
     tip.style.left = (left-rect.left)+'px';
+    tip.style.setProperty('--anchor', (rect.left + rect.width/2 - left - 5)+'px');
+    const fitsAbove = rect.top >= tip.offsetHeight + 8;
+    tip.toggleAttribute('data-above', fitsAbove && (index >= 2 || rect.bottom + tip.offsetHeight > innerHeight));
   }
+  link.onpointermove = event => {
+    if (reduced.matches || event.pointerType === 'touch') return;
+    const box = link.getBoundingClientRect();
+    link.style.setProperty('--magnet', (8*(event.clientX-box.left)/box.width-4)+'px');
+  };
   link.onpointerenter = event => { if (event.pointerType !== 'touch') showPreview(); };
   link.onfocus = () => { if (link.matches(':focus-visible')) showPreview(); };
   link.onpointerleave = link.onblur = () => { if (active === link) hidePreview(); };
@@ -57,10 +65,17 @@ reader.onclick = () => {
 };
 
 async function start() {
+  let entrance = false;
+  try { entrance = !sessionStorage.getItem('hero-seen'); } catch { /* Storage is optional. */ }
   const gl = canvas.getContext('webgl2');
   if (!gl) return;
   const { createField } = await import('./waves');
-  const draw = createField(canvas, gl);
+  const draw = createField(canvas, gl, entrance);
+  if (entrance && !reduced.matches) {
+    cover.classList.add('entering');
+    window.setTimeout(() => cover.classList.remove('entering'), 1100);
+    try { sessionStorage.setItem('hero-seen','1'); } catch { /* Private session. */ }
+  }
   let visible = false, paused = false, frame = 0, last = 0, time = 0;
   let vortex = 0, x = 0, y = 0, px = 0, py = 0;
   cover.onpointermove = e => {
@@ -93,6 +108,7 @@ async function start() {
   new ResizeObserver(() => { if (!canvas.hidden && paused) paint(); }).observe(cover);
   pause.onclick = () => {
     paused = !paused;
+    cover.classList.toggle('paused',paused);
     pause.textContent = paused ? 'Play motion' : 'Pause motion';
     sync();
   };

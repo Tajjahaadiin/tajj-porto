@@ -12,7 +12,7 @@ h1 { font:700 6.2cqw/1.06 'Archivo Variable',sans-serif; letter-spacing:-.045em;
 #identity p { font-size:clamp(13px,3.5cqw,28px); margin-top:1.7cqw; font-weight:650; color:#ffcc91; }
 button {cursor:pointer}
 #tagline em {display:block; color:#ffcb99; font-style:normal}
-.intro p { text-wrap:balance; }
+.intro p { text-wrap:balance; letter-spacing:-.02em; }
 .map > :is(button,a) {
   --accent:#ffb47c;
   position:absolute; display:flex; align-items:center; gap:.7em; justify-content:flex-end;
@@ -46,9 +46,28 @@ button {cursor:pointer}
 .map [role=tooltip] {
   position:absolute; top:100%; width:min(255px, 72vw); padding:12px 15px;
   white-space:normal; text-align:left; font-size:14px; line-height:1.45;
-  color:#fff2da; background:#1d1027f5; border:1px solid #ffc29666; border-radius:14px;
+  color:#fff2da; background:#180e22c9; border:1px solid color-mix(in srgb,var(--accent) 55%,transparent); border-radius:14px;
+  backdrop-filter:blur(14px) saturate(135%); -webkit-backdrop-filter:blur(14px) saturate(135%);
 }
-.map > a:nth-child(n+4) [role=tooltip] { top:auto; bottom:100%; }
+.map [role=tooltip][data-above] { top:auto; bottom:100%; }
+.map [role=tooltip]::before {content:''; position:absolute; left:var(--anchor); top:-5px; width:9px; height:9px; background:var(--accent); transform:rotate(45deg); }
+.map [role=tooltip][data-above]::before { top:auto; bottom:-5px; }
+.map > a:has([role=tooltip]:not([hidden]))::after { translate:var(--magnet,0px) 0; }
+.intro a span { margin-left:.45em; }
+.cover::after {content:''; position:absolute; inset:auto 0 0; height:14px; pointer-events:none; background:linear-gradient(transparent,#f6efe0); }
+@media(prefers-reduced-motion:no-preference){
+  .cover.entering .map > a, .cover.entering .intro { animation:enter .55s ease-out backwards; }
+  .cover.entering .map > a {animation-delay:.16s}
+  .cover.entering .map > a:nth-child(odd) {animation-delay:.3s}
+  .cover.entering .intro {animation-delay:.45s}
+  .intro a span { transition:transform .2s; }
+  .intro a:is(:hover,:focus-visible) span { transform:translateY(4px); }
+  .dock summary:active { scale:.96; }
+  @supports (animation-timeline:view()) {
+    html:not(.reading) .cover:not(.paused)::after { animation:dawn linear both; animation-timeline:view(); animation-range:exit 0% exit 90%; }
+    @keyframes dawn { to {height:18%;} }
+  }
+}
 .dock {
   position:fixed; z-index:10; left:max(16px,env(safe-area-inset-left));
   bottom:max(12px,env(safe-area-inset-bottom)); font-size:16px;
@@ -101,7 +120,7 @@ html.reading * {animation:none!important;transition:none!important}
 }
 @media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:no-preference){
-  .map > :is(button,a)::after { transition:scale .25s; }
-  .map [role=tooltip] { animation:enter .16s ease-out; }
+  .map > :is(button,a)::after { transition:scale .25s, translate .18s; }
+  .map [role=tooltip] { animation:enter .2s ease-out; }
   @keyframes enter { from {opacity:0;transform:translateY(6px)} }
 }
