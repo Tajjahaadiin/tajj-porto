@@ -1,22 +1,9 @@
 ---
 import Chapter from './Chapter.astro';
+import SelectedWorks from './SelectedWorks.astro';
 const { contact } = Astro.props;
 ---
-<section class="room" id="work" aria-labelledby="work-title">
-  <div>
-    <Chapter number="04" label="Personal projects" />
-    <h2 class="room-title" id="work-title">Selected Works</h2>
-  </div>
-  <p class="progress">
-    <svg width="50" height="41" viewBox="0 0 50 41" fill="none" aria-hidden="true">
-      <path d="M3 34 1 6Q1 3 4 3H18L23 9H42Q45 9 45 12V36H5Z" fill="#4c1c33"/>
-      <path d="M8 29 6 11 37 5 41 25" fill="#fff6da"/>
-      <path d="M3 35 8 17Q8 15 11 15H46Q49 15 48 18L43 36H6Q3 36 3 35Z" stroke="#4c1c33" stroke-width="2" fill="#ff8144"/>
-      <path d="M14 22H24" stroke="#4c1c33" stroke-width="2"/>
-    </svg>
-    Project write-ups are in progress.
-  </p>
-</section>
+<SelectedWorks />
 <section class="room" id="about" aria-labelledby="about-title">
   <div class="bio">
     <Chapter number="05" label="About me" />
@@ -64,12 +51,7 @@ const { contact } = Astro.props;
   </div>
 </footer>
 <style>
-  #work,#about {color:var(--plum);padding-inline:var(--gutter)}
-  #work {--accent:#72223b;background:#ffb465;padding-block:2.25rem;display:flex;align-items:center;justify-content:space-between;gap:1.2rem}
-  #work h2 {font-size:clamp(2.1rem,3.8vw,4rem);margin:.65rem 0 0}
-  .progress {display:flex;align-items:center;gap:1rem;font-size:1rem}
-  .progress svg {flex:none;rotate:-8deg;transition:rotate var(--transition,0s)}
-  #work:hover .progress svg {rotate:4deg}
+  #about {color:var(--plum);padding-inline:var(--gutter)}
   #about {--accent:#a8284e;display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:7%;padding-block:clamp(5rem,9vw,10rem);background:radial-gradient(ellipse at 18% 57%,#ffd89e 0,transparent 43%),#fff2dc}
   .bio {grid-area:1/2}
   .bio h2 {font-size:clamp(3.7rem,8vw,7.5rem)}
@@ -113,9 +95,6 @@ const { contact } = Astro.props;
   }
   :global(html.reading) #about {display:block}
   @media(max-width:800px){
-    #work {flex-direction:column;align-items:flex-start;gap:1rem}
-    .progress {gap:.7rem;font-size:.95rem}
-    .progress svg {width:36px;height:31px}
     #about {grid-template-columns:100%;gap:2rem;padding-block:4rem 6rem;background:radial-gradient(ellipse at 50% 77%,#ffd89e,transparent 45%),#fff2dc}
     .bio {grid-area:auto}
     .bio h2 {font-size:clamp(3.55rem,13vw,6rem)}
