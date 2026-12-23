@@ -11,6 +11,25 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 <!doctype html>
 <html lang="en">
 <head>
+  <script is:inline>
+    try {
+      if ((!location.hash || location.hash === '#home') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          !sessionStorage.getItem('hero-seen')) {
+        document.documentElement.classList.add('first-visit');
+        sessionStorage.setItem('hero-seen', '1');
+      }
+    } catch { /* Keep the page visible when storage is unavailable. */ }
+  </script>
+  <style is:inline>
+    @media (prefers-reduced-motion: no-preference) {
+      .first-visit::after {
+        content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+        background: black; animation: reveal-page 650ms ease-out 180ms both;
+      }
+      @keyframes reveal-page { to { opacity: 0; visibility: hidden; } }
+    }
+  </style>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffae75'/%3E%3Ctext y='23' font-size='20'%3E/%3E%3C/text%3E%3C/svg%3E" />

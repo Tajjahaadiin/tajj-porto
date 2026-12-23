@@ -67,8 +67,7 @@ reader.onclick = () => {
 };
 
 async function start() {
-  let entrance = false;
-  try { entrance = !sessionStorage.getItem('hero-seen'); } catch { /* Storage is optional. */ }
+  const entrance = document.documentElement.classList.contains('first-visit');
   const gl = canvas.getContext('webgl2');
   if (!gl) return;
   const { createField } = await import('./waves');
@@ -76,7 +75,7 @@ async function start() {
   if (entrance && !reduced.matches) {
     cover.classList.add('entering');
     window.setTimeout(() => cover.classList.remove('entering'), 1100);
-    try { sessionStorage.setItem('hero-seen','1'); } catch { /* Private session. */ }
+
   }
   let visible = false, paused = false, frame = 0, last = 0, time = 0;
   let vortex = 0, x = 0, y = 0, px = 0, py = 0;
