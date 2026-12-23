@@ -8,7 +8,7 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
   <div class="studio" hidden>
     <div class="display">
       <canvas tabindex="0" aria-label="3D preview of your booth and visitor" aria-describedby="orbit-help"></canvas>
-      <div class="orbit"><span id="orbit-help">Drag or use arrow keys</span><button type="button">Reset view</button></div>
+      <div class="orbit"><span id="orbit-help">Drag or use arrow keys</span><button type="button" data-tilt="1" aria-label="Raise camera">↑</button><button type="button" data-tilt="-1" aria-label="Lower camera">↓</button><button type="button" data-reset-view>Reset view</button></div>
     </div>
     <form>
       {Object.entries(groups).map(([key,choices])=><fieldset>
@@ -28,11 +28,11 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
   em {color:#ff9380;font-style:normal}
   .studio {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:4vw;margin-top:2rem;align-items:center}
   .display {background:white;border-radius:28px;overflow:hidden}
-  .orbit {display:flex;justify-content:space-between;align-items:center;padding:0 12px 10px;color:#492944;font-size:.85rem;gap:8px}
-  .orbit button {background:#ffdcbb;border-radius:12px;min-height:44px;padding:0 12px;font-weight:700}
+  .orbit {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:0 12px 10px;color:#492944;font-size:.85rem;gap:8px}
+  .orbit button {min-width:44px;background:#ffdcbb;border-radius:12px;min-height:44px;padding:0 12px;font-weight:700}
   canvas:focus-visible {outline:3px solid #9f1758;outline-offset:-6px}
   canvas:active {cursor:grabbing}
-  canvas {cursor:grab;touch-action:none;display:block;width:100%;height:clamp(360px,37vw,570px)}
+  canvas {cursor:grab;touch-action:pan-y pinch-zoom;display:block;width:100%;height:clamp(360px,37vw,570px)}
   form {display:grid;gap:1.2rem;font-size:1rem}
   fieldset {display:flex;gap:6px;flex-wrap:wrap;min-width:0}
   legend {margin-bottom:8px}
@@ -75,7 +75,7 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
     };
     canvas.onpointermove=e=>{
       if(drag?.id!==e.pointerId) return;
-      rotate((e.clientX-drag.x)*Math.PI/canvas.clientWidth,(e.clientY-drag.y)*1.6/canvas.clientHeight);
+      rotate((e.clientX-drag.x)*Math.PI/canvas.clientWidth,e.pointerType==='touch'?0:(e.clientY-drag.y)*1.6/canvas.clientHeight);
       drag.x=e.clientX;
       drag.y=e.clientY;
     };
@@ -91,7 +91,10 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
       }
       e.preventDefault();
     };
-    lab.querySelector<HTMLButtonElement>('.orbit button')!.onclick=()=>{
+    for(const button of lab.querySelectorAll<HTMLButtonElement>('[data-tilt]')) {
+      button.onclick=()=>rotate(0,Number(button.dataset.tilt)*.14);
+    }
+    lab.querySelector<HTMLButtonElement>('[data-reset-view]')!.onclick=()=>{
       orbit.angle=0;
       orbit.elevation=.28;
       preview();

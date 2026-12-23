@@ -2,10 +2,11 @@
   <header>
     <small>02 &nbsp; / &nbsp; Interactive 3D</small>
     <h2 id="space-title">Walk <em>in.</em></h2>
-    <p>I built exhibition interactions in Unity and connected them to the browser with JavaScript. This small Three.js scene is a new take on that experience.</p>
-    <p class="hint" id="walk-help" hidden>Click the scene, then hold WASD or the arrow keys to walk to the booth. Or use the buttons below.</p>
+    <p>I connected a Unity exhibition to the browser with JavaScript. Try this new Three.js demo.</p>
+    <p class="sr-only" id="walk-help">Focus the scene and hold WASD or the arrow keys, or use the direction buttons below.</p>
     <p role="status">Explore the sample collection.</p>
     <button class="browse" hidden>View products →</button>
+    <details><summary>How it works</summary>Entering the yellow ring opens the catalogue once. Close it, step outside and return to open it again. You can also browse directly.</details>
     <dialog aria-labelledby="collection">
       <small>Booth 01 / Demo catalogue</small>
       <h3 id="collection">Studio tumblers</h3>
@@ -24,7 +25,7 @@
     </dialog>
   </header>
   <div class="stage" hidden>
-    <div class="focus-note" aria-hidden="true"><span>Click or tap the scene to focus</span><strong>Focused · WASD / arrow keys</strong></div>
+    <div class="focus-note" aria-hidden="true"><span>Focus to use WASD · or use the buttons below</span><strong>Focused · WASD / arrow keys</strong></div>
     <canvas tabindex="0" aria-label="Walk to the yellow booth marker" aria-describedby="walk-help"></canvas>
     <div class="pad">
       {['Left','Forward','Back','Right'].map((label,i) => <button aria-label={label} data-move={['a','w','s','d'][i]}>{['←','↑','↓','→'][i]}</button>)}
@@ -41,6 +42,8 @@
   .hint {margin-top:1.5rem;font-size:1rem}
   [role=status] {color:#9f1758;font-weight:700;margin-top:1rem;min-height:3em}
   .stage {min-width:0}
+  details {font-size:1rem;margin-block:.5rem}
+  summary {cursor:pointer;font-weight:700;line-height:44px}
   canvas {display:block;width:100%;height:clamp(340px,41vw,620px);cursor:pointer;border-radius:16px}
   .focus-note {text-align:center;font-size:.95rem;font-weight:700;color:#923510;margin-bottom:.9rem}
   .focus-note strong,.stage:has(canvas:focus) .focus-note span {display:none}
@@ -65,7 +68,20 @@
   dialog button,.browse {background:#103665;color:white;padding:0 18px;margin-top:1rem}
   dialog button {width:100%}
   .reset {background:none;font-size:1rem;padding:0 .6rem;touch-action:manipulation}
-  @media(max-width:800px){ section {grid-template-columns:100%;padding:4rem 5vw 6rem} canvas {height:clamp(290px,90vw,480px)} }
+  @media(max-width:800px){
+    section {grid-template-columns:100%;padding:2rem 5vw 5rem;align-content:start}
+    h2 {font-size:clamp(3rem,12vw,4rem);margin:.6rem 0}
+    header {font-size:1rem}
+    [role=status] {min-height:0;margin-top:.4rem}
+    .browse {margin-top:.6rem}
+    details {display:inline-block;vertical-align:middle;margin:.6rem 0 .5rem .5rem}
+    details[open] {display:block;margin-left:0}
+    .stage {margin-top:.75rem}
+    canvas {height:clamp(240px,min(78vw,38svh),400px)}
+    .focus-note {font-size:.85rem}
+    .pad {flex-wrap:wrap}
+  }
+  @media(pointer:coarse){.focus-note {display:none}}
   :global(html.reading) .stage,:global(html.reading) .hint {display:none}
 </style>
 <script>
@@ -74,7 +90,7 @@
   const section = document.querySelector<HTMLElement>('#space')!;
   const stage = section.querySelector<HTMLElement>('.stage')!;
   const canvas = stage.querySelector('canvas')!;
-  const hint = section.querySelector<HTMLElement>('.hint')!;
+
   const status = section.querySelector<HTMLElement>('[role=status]')!;
   const fallback = status.textContent;
   const dialog = section.querySelector('dialog')!;
@@ -140,7 +156,7 @@
     if (stage.hidden || document.hidden) return;
     const lift = floating() ? .22*Math.sin(performance.now()*.004) : 0;
     draw?.(x,z,yaw,stride,lift);
-    const message = inside ? 'You’re at the booth.' : 'Walk to the yellow marker.';
+    const message = !visible && document.documentElement.classList.contains('reading') ? fallback : inside ? 'You’re at the booth.' : 'Walk to the yellow marker.';
     if(status.textContent !== message) status.textContent=message;
   }
   function stop() {
@@ -174,7 +190,7 @@
     paint(Math.sin(phase));
   }
   function tick(now:number) {
-    if(reduced.matches || document.querySelector('.cover.paused, html.reading')) return stop();
+    if(reduced.matches || document.querySelector('html.reading')) return stop();
     move(Math.min(.08,(now-last)/1000));
     last=now;
     if(held.size) frame=requestAnimationFrame(tick);
@@ -182,7 +198,7 @@
   function start(key:string) {
     if(held.has(key)) return;
     held.add(key);
-    if(reduced.matches || document.querySelector('.cover.paused')) { move(.25); stop(); return; }
+    if(reduced.matches) { move(.25); stop(); return; }
     if(!frame) { last=performance.now(); move(.04); if(held.size) frame=requestAnimationFrame(tick); }
   }
   function release(key:string) { held.delete(key); if(!held.size) stop(); }
@@ -205,7 +221,7 @@
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',stop);
   function show(enabled:boolean) {
-    stage.hidden=hint.hidden=!enabled;
+    stage.hidden=!enabled;
     if(!enabled) status.textContent=fallback;
     stop();
   }

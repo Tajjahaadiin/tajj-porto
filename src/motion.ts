@@ -77,6 +77,16 @@ window.addEventListener('resize',hidePreview);
 
 const reader = document.querySelector<HTMLButtonElement>('#reader')!;
 let reading = false;
+let paused = false;
+function updatePauseControl() { pause.hidden = reading || reduced.matches; }
+updatePauseControl();
+reduced.addEventListener('change',updatePauseControl);
+reader.addEventListener('change',updatePauseControl);
+pause.onclick = () => {
+  paused = cover.classList.toggle('paused');
+  pause.textContent = paused ? 'Resume ambient motion' : 'Pause ambient motion';
+  pause.dispatchEvent(new Event('change'));
+};
 reader.hidden = false;
 reader.onclick = () => {
   reading = document.documentElement.classList.toggle('reading');
@@ -95,7 +105,7 @@ async function start() {
     window.setTimeout(() => cover.classList.remove('entering'), 1100);
 
   }
-  let visible = false, paused = false, frame = 0, last = 0, time = 0;
+  let visible = false, frame = 0, last = 0, time = 0;
   let vortex = 0, x = 0, y = 0, px = 0, py = 0;
   cover.onpointermove = e => {
     const rect = cover.getBoundingClientRect();
@@ -120,23 +130,19 @@ async function start() {
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    canvas.hidden = pause.hidden = reading || reduced.matches || gl!.isContextLost();
+    canvas.hidden = reading || reduced.matches || gl!.isContextLost();
+    if (!canvas.hidden && paused && visible && !document.hidden) paint();
     if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
   reader.addEventListener('change',sync);
   new ResizeObserver(() => { if (!canvas.hidden && paused) paint(); }).observe(cover);
-  pause.onclick = () => {
-    paused = !paused;
-    cover.classList.toggle('paused',paused);
-    pause.textContent = paused ? 'Play motion' : 'Pause motion';
-    sync();
-  };
+  pause.addEventListener('change',sync);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(cover);
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   canvas.addEventListener('webglcontextlost',sync);
   canvas.addEventListener('webglcontextrestored',sync);
 }
-function init() { start().catch(() => { canvas.hidden = pause.hidden = true; }); }
+function init() { start().catch(() => { canvas.hidden = true; }); }
 if (reduced.matches) reduced.addEventListener('change',init,{once:true});
 else init();

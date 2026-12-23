@@ -20,8 +20,9 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
         <h3 id="sim-title">Annual leave</h3>
         <div class="person"><span aria-hidden="true">JV</span> Jordan Vale</div>
         <dl>
-          <div><dt>Requested</dt><dd>3 days</dd></div>
-          <div><dt>Available</dt><dd>8 days</dd></div>
+          <div><dt>Requested</dt><dd><span data-requested>3</span> days</dd></div>
+          <div><dt>Opening balance</dt><dd><span data-opening>8</span> days</dd></div>
+          <div><dt>Remaining</dt><dd data-remaining>8 days</dd></div>
         </dl>
       </div>
       <div class="review">
@@ -39,6 +40,7 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
       </div>
     </div>
     <div class="history"><small>Activity</small><ol data-trail><li>Jordan submitted the request</li></ol></div>
+    <details><summary>How it works</summary>In this demo, People Ops checks the request. Only final approval by Finance deducts leave. Rejecting at either step leaves the balance unchanged.</details>
   </article>
 </section>
 <style>
@@ -73,6 +75,8 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   [data-state=current] b {background:var(--ink);color:white;outline:3px solid #ffb467;outline-offset:2px}
   [data-state=done] b {background:#176451;color:white}
   [data-state=failed] b {background:#ac381f;color:white}
+  details {padding:0 5% 1rem;font-size:1rem}
+  summary {cursor:pointer;line-height:44px;font-weight:700}
   .review p {color:#564858;font-size:1rem;max-width:54ch}
   .actions {margin-top:1.5rem;gap:.6rem}
   button {padding:.65rem 1.15rem;min-height:44px;background:#f3e5d6;border-radius:12px;font-size:1rem;font-weight:650}
@@ -139,12 +143,17 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   const steps = section.querySelectorAll<HTMLElement>('[data-step]');
   const reviewers = ['People Ops','Finance'];
   const instructions = [section.querySelector('[data-help]')!.textContent!, 'Check the payroll period. Approve to record the leave or reject to close the request.'];
+  const opening = Number(section.querySelector('[data-opening]')!.textContent);
+  const requested = Number(section.querySelector('[data-requested]')!.textContent);
+  const balance = section.querySelector('[data-remaining]')!;
   let index = 0;
   function render(rejected = false) {
     const finished = rejected || index === reviewers.length;
+    const remaining = finished && !rejected ? opening - requested : opening;
+    balance.textContent = remaining + ' days';
     approve.hidden = reject.hidden = finished;
     status.textContent = rejected ? 'Rejected by ' + reviewers[index] : finished ? 'Approved · Leave recorded' : reviewers[index] + ' review';
-    section.querySelector('[data-help]')!.textContent = rejected ? 'Review stopped. No leave was deducted.' : finished ? 'Three days recorded for HR reporting. Five days remain.' : instructions[index];
+    section.querySelector('[data-help]')!.textContent = rejected ? 'Review stopped. No leave was deducted.' : finished ? requested + ' days recorded for HR reporting. ' + remaining + ' days remain.' : instructions[index];
     steps.forEach((step,i) => {
       const current = i === index+1;
       const done = i < index+1 || (!rejected && finished);
