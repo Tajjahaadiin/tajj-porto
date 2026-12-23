@@ -2,7 +2,11 @@
 import '@fontsource-variable/space-grotesk/index.css';
 import '@fontsource/anton/latin-400.css';
 import '@fontsource/rubik-mono-one/latin-400.css';
+import '@fontsource/bowlby-one-sc/latin-400.css';
 import '../styles/global.css';
+// Deterministic torn edges, generated once at build time.
+const edge = Array.from({ length: 101 }, (_, i) => [i, (i * 73 % 11) / 3 + Math.sin(i * .38)]);
+const tear = 'polygon(' + [...edge.map(([x,y]) => x+'% '+y+'%'), ...edge.map(([x,y]) => (100-x)+'% '+(100-y)+'%')].join(',') + ')';
 const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 ---
 <!doctype html>
@@ -14,7 +18,7 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
   <meta name="description" content="Software engineer working on web applications and interactive 3D experiences." />
 </head>
 <body>
-  <div class="cover">
+  <div class="cover" style={{ "--tear": tear }}>
     <div class="paper" aria-hidden="true"></div>
   <header>
     <strong>Software Engineer</strong>
@@ -32,7 +36,8 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
           <circle cx="235" cy="152" r="12" fill="white" stroke="none"/>
         </g>
       </svg>
-      <h1><span>Tajjuddiin</span> <span>Auliya</span> <span>Ahaadiin</span></h1>
+      <div class="scraps" aria-hidden="true"><b>✸</b><em>✱</em><i>↯</i></div>
+      <h1><span>Tajju<b>d</b>diin</span> <span>{Array.from('Auliya').map(letter => <i>{letter}</i>)}</span> <span>Ahaadiin</span></h1>
     </div>
     <div class="colophon">
       <p>I build <a href="#web">web systems</a> and <a href="#space">interactive 3D</a> experiences.</p>

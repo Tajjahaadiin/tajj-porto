@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
+    "@fontsource/bowlby-one-sc": "^5.3.1",
     "@fontsource/rubik-mono-one": "^5.3.1",
     "astro": "^6.4.8",
     "gsap": "^3.15.1",
