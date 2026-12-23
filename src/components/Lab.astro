@@ -16,7 +16,8 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
         {choices.map((choice,i)=><label><input type="radio" name={key} value={choice} checked={i===0}/>{choice}</label>)}
       </fieldset>)}
       <label class="color">Booth color <input type="color" name="color" value="#185293"/></label>
-      <a href="#space">Try in playground ↑</a>
+      <div class="mix"><button type="button" data-mix>Surprise me ↻</button><button type="button" data-undo disabled>Undo</button></div>
+      <a href="#space" data-direct>Try in playground ↑</a>
     </form>
   </div>
   <p class="fallback">The 3D studio needs JavaScript and WebGL 2.</p>
@@ -40,13 +41,16 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
   label:has(:checked),a {background:#ffbd80;color:#29142e;font-weight:700}
   label:has(:focus-visible) {outline:2px solid white;outline-offset:3px}
   input[type=radio] {position:absolute;opacity:0;width:1px}
+  .mix {display:flex;gap:8px}
+  .mix button {border:1px solid #ffbd80;border-radius:14px;min-height:44px;flex:1}
+  .mix button:disabled {opacity:.5;cursor:default}
   .color {justify-content:space-between;min-height:54px}
   input[type=color] {width:70px;height:36px;cursor:pointer}
   a {justify-content:center;min-height:50px}
   @media(max-width:800px){.studio {grid-template-columns:100%;gap:22px}canvas {height:clamp(240px,72vw,390px)} label {padding:0 10px}form {gap:12px}}
 </style>
 <script>
-  import { studio, studioEvents } from '../studio';
+  import { studio, studioEvents, customize, surprise, undo, canUndo } from '../studio';
   const lab=document.querySelector<HTMLElement>('#lab')!;
   const panel=lab.querySelector<HTMLElement>('.studio')!;
   const canvas=lab.querySelector('canvas')!;
@@ -103,13 +107,24 @@ const groups = {booth:['Expo','Market'], decor:['Clean','Plants','Balloons'], ch
     fallback.hidden=true;
     new ResizeObserver(preview).observe(canvas);
     canvas.addEventListener('webglcontextrestored',preview);
-    lab.querySelector('form')!.oninput=event=>{
-      const input=event.target as HTMLInputElement;
-      studio[input.name as keyof typeof studio]=input.value;
+    const undoButton=lab.querySelector<HTMLButtonElement>('[data-undo]')!;
+    lab.querySelector<HTMLButtonElement>('[data-mix]')!.onclick=surprise;
+    undoButton.onclick=undo;
+    function sync() {
+      for(const input of lab.querySelectorAll('input')) {
+        const value=studio[input.name as keyof typeof studio];
+        if(input.type==='radio') input.checked=input.value===value;
+        else input.value=value;
+      }
+      undoButton.disabled=!canUndo();
       preview();
-      studioEvents.dispatchEvent(new Event('change'));
+    }
+    studioEvents.addEventListener('change',sync);
+    lab.querySelector('form')!.onchange=event=>{
+      const input=event.target as HTMLInputElement;
+      customize({[input.name]:input.value});
     };
-    preview();
+    sync();
   }
   new IntersectionObserver(([entry], observer)=>{
     if(!entry.isIntersecting) return;

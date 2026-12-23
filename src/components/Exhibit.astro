@@ -6,6 +6,7 @@
     <p class="sr-only" id="walk-help">Focus the scene and hold WASD or the arrow keys, or use the direction buttons below.</p>
     <p role="status">Explore the sample collection.</p>
     <button class="browse" hidden>View products →</button>
+    <a href="#lab" data-direct class="custom">Customize booth ↓</a>
     <details><summary>How it works</summary>Entering the yellow ring opens the catalogue once. Close it, step outside and return to open it again. You can also browse directly.</details>
     <dialog aria-labelledby="collection">
       <small>Booth 01 / Demo catalogue</small>
@@ -19,6 +20,8 @@
           <button data-plus aria-label={'Add '+name+' to cart'}>Add</button>
         </li>)}
       </ul>
+      <label>Booth color <select aria-label="Product color">{['Citrus','Cloud','Ocean','Honey'].map(name=><option>{name}</option>)}</select></label>
+      <a href="#lab" data-direct class="apply">Use color in Studio →</a>
       <div class="cart" aria-live="polite">Cart empty</div>
       <button class="clear" hidden>Empty cart</button>
       <form method="dialog"><button>Close</button></form>
@@ -60,6 +63,8 @@
   li div {margin:0 auto 0 4px;font-size:1rem}
   li span {display:block;font-size:.75rem}
   li strong {font-size:.9rem}
+  .custom,.apply {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-size:1rem;margin:0 .5rem}
+  dialog select {padding:8px;background:#edf2f7;border-radius:8px;min-height:44px}
   .cart {padding:14px 0;border-top:2px solid #103665;font-weight:700;font-size:1rem}
   dialog li button,dialog .clear {width:auto;margin:0;padding:0 8px;font-size:1rem;background:#e7eef6;color:#103665}
   dialog li button:hover,dialog .clear:hover {background:#ffc26f}
@@ -85,7 +90,7 @@
   :global(html.reading) .stage,:global(html.reading) .hint {display:none}
 </style>
 <script>
-  import {studioEvents} from '../studio';
+  import {customize,studioEvents} from '../studio';
   studioEvents.addEventListener('change',()=>paint());
   const section = document.querySelector<HTMLElement>('#space')!;
   const stage = section.querySelector<HTMLElement>('.stage')!;
@@ -122,6 +127,12 @@
     row.querySelector<HTMLButtonElement>('[data-minus]')!.onclick=()=>{quantities[i]--;updateCart();};
   });
   clear.onclick=()=>{quantities.fill(0);updateCart();dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();};
+  const colors=dialog.querySelector('select')!;
+  dialog.querySelector<HTMLAnchorElement>('.apply')!.onclick=()=>{
+    const swatch=products[colors.selectedIndex].querySelector('i')!;
+    customize({color:swatch.style.getPropertyValue('--tone').trim()});
+    dialog.close();
+  };
   browse.hidden=false;
   browse.onclick=()=>dialog.showModal();
   let inside=false;
@@ -156,10 +167,12 @@
     if (stage.hidden || document.hidden) return;
     const lift = floating() ? .22*Math.sin(performance.now()*.004) : 0;
     draw?.(x,z,yaw,stride,lift);
-    const message = !visible && document.documentElement.classList.contains('reading') ? fallback : inside ? 'You’re at the booth.' : 'Walk to the yellow marker.';
+    const message = !visible && document.documentElement.classList.contains('reading') ? fallback : inside ? 'You’re at the booth.' : 'Tap the yellow marker or floor to walk.';
     if(status.textContent !== message) status.textContent=message;
   }
+  let goal:{x:number;z:number}|undefined;
   function stop() {
+    goal=undefined;
     cancelAnimationFrame(frame);
     held.clear();
     frame=last=0;
@@ -171,8 +184,11 @@
       const [a,b]=directions.get(key)!;
       dx+=a; dz+=b;
     }
-    if(!dx && !dz) return;
-    const speed=dt*2.45/Math.hypot(dx,dz);
+    if(goal) { dx=goal.x-x; dz=goal.z-z; }
+    const distance=Math.hypot(dx,dz);
+    if(!distance) return;
+    const speed=goal ? Math.min(1,dt*2.45/distance) : dt*2.45/distance;
+    if(goal && speed===1) goal=undefined;
     x=Math.max(-1.7,Math.min(1.7,x+dx*speed));
     z=Math.max(.18,Math.min(4,z+dz*speed));
     yaw=Math.atan2(-dx,-dz);
@@ -193,23 +209,40 @@
     if(reduced.matches || document.querySelector('html.reading')) return stop();
     move(Math.min(.08,(now-last)/1000));
     last=now;
-    if(held.size) frame=requestAnimationFrame(tick);
+    if(held.size || goal) frame=requestAnimationFrame(tick);
+    else stop();
   }
   function start(key:string) {
+    goal=undefined;
     if(held.has(key)) return;
     held.add(key);
     if(reduced.matches) { move(.25); stop(); return; }
     if(!frame) { last=performance.now(); move(.04); if(held.size) frame=requestAnimationFrame(tick); }
   }
   function release(key:string) { held.delete(key); if(!held.size) stop(); }
-  canvas.onpointerdown=()=>canvas.focus({preventScroll:true});
+  let down:PointerEvent|undefined;
+  canvas.onpointerdown=e=>{down=e; canvas.focus({preventScroll:true});};
+  canvas.onpointercancel=()=>{down=undefined;};
+  canvas.onpointerup=e=>{
+    if(!down || e.button!==0 || down.pointerId!==e.pointerId || Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>8) return;
+    down=undefined;
+    const rect=canvas.getBoundingClientRect();
+    const point=draw?.destination((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
+    if(!point || Math.hypot(point.x-x,point.z-z)<.01) return;
+    stop();
+    goal=point;
+    if(reduced.matches){move(3);stop();return;}
+    last=performance.now();
+    frame=requestAnimationFrame(tick);
+  };
   canvas.onkeydown = e => {
+    if(e.key==='Escape') return stop();
     const key=e.key.toLowerCase();
     if(!directions.has(key) || e.altKey || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     if(!e.repeat) start(key);
   };
-  canvas.onkeyup = e => release(e.key.toLowerCase());
+  canvas.onkeyup = e => {if(held.has(e.key.toLowerCase())) release(e.key.toLowerCase());};
   canvas.onblur=stop;
   for(const button of stage.querySelectorAll<HTMLButtonElement>('[data-move]')) {
     const key=button.dataset.move!;

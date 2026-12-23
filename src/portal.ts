@@ -24,7 +24,7 @@ reduced.addEventListener('change', cancel);
 document.addEventListener('click', async event => {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
-  if (!link || link.target || link.hasAttribute('download')) return;
+  if (!link || link.hasAttribute('data-direct') || link.target || link.hasAttribute('download')) return;
   const id = link.hash.slice(1);
   const ink = inks.get(id);
   const target = document.getElementById(id);

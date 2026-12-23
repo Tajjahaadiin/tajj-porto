@@ -1,4 +1,4 @@
-import { BoxGeometry, CapsuleGeometry, CircleGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, ConeGeometry, CylinderGeometry, MeshBasicMaterial, RingGeometry, WebGLRenderer } from 'three';
+import { BoxGeometry, CapsuleGeometry, CircleGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, ConeGeometry, CylinderGeometry, MeshBasicMaterial, RingGeometry, Raycaster, Vector2, WebGLRenderer } from 'three';
 import type { BufferGeometry, Object3D } from 'three';
 
 import {studio} from './studio';
@@ -131,7 +131,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     materials.get(coral)!.color.set(bun.visible ? 0xaf2975 : cap.visible ? coral : 0x007f85);
   }
   let previous='';
-  return (x:number,z:number,yaw:number,stride:number,lift:number,orbit?:{angle:number; elevation:number}) => {
+  function draw(x:number,z:number,yaw:number,stride:number,lift:number,orbit?:{angle:number; elevation:number}) {
     const key=studio.booth+studio.color+studio.character+studio.decor;
     if(key!==previous){ customize(); previous=key; }
     const w=canvas.clientWidth, h=canvas.clientHeight;
@@ -159,5 +159,15 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     tip.position.y=2.55+lift;
     tip.visible = !preview && Math.hypot(x-marker.x,z-marker.z)>marker.radius;
     renderer.render(scene,camera);
-  };
+  }
+  function destination(u:number,v:number) {
+    const ray=new Raycaster();
+    ray.setFromCamera(new Vector2(2*u-1,1-2*v),camera);
+    if(ray.intersectObject(tip).length || ray.intersectObject(ring).length) return marker;
+    if(ray.ray.direction.y>=0) return;
+    const point=ray.ray.at(-camera.position.y/ray.ray.direction.y, camera.position.clone());
+    if(point.z<-.5 || point.z>5 || Math.abs(point.x)>2.5) return;
+    return {x:Math.max(-1.7,Math.min(1.7,point.x)),z:Math.max(.18,Math.min(4,point.z))};
+  }
+  return Object.assign(draw,{destination});
 }
