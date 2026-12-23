@@ -8,6 +8,13 @@ canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
 .map::after { inset:24% 0; transform:rotate(-34deg); border-style:dashed; border-color:#ffa59d70; z-index:-1; }
 .core,.map > :is(button,a) { position:absolute; border-radius:50%; display:grid; place-items:center; text-align:center; }
 .core { inset:23%; padding:4%; color:#321029; background:radial-gradient(circle at 34% 22%,#fff6c0,#ffb868 44%,#fc6b65 73%,#952665 95%); box-shadow:inset -.8cqw -1cqw 3cqw #92225866,0 0 6cqw #ff695448; outline:1px solid #ffd1958c; outline-offset:1cqw; }
+canvas:not([hidden]) + .map .core {
+  color:#fff2da; outline:none; box-shadow:none;
+  background:radial-gradient(#100918 36%,#100918dd 48%,transparent 72%);
+  text-shadow:0 1px 5px #100918;
+}
+canvas:not([hidden]) + .map .core p { color:#ffcc91; }
+canvas:not([hidden]) + .map .core:has(#detail:not([hidden])) { background:radial-gradient(#100918 52%,transparent 74%); }
 h1 { font:700 6.4cqw/1.02 'Archivo Variable',sans-serif; letter-spacing:-.055em; text-wrap:balance; }
 #identity p { font-size:3.5cqw; margin-top:2cqw; font-weight:700; }
 button {cursor:pointer}

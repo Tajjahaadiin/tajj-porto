@@ -1,5 +1,7 @@
 import { Points, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer } from 'three';
 
+import { createRibbon } from './ribbon';
+
 export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.setClearColor(0x100918);
@@ -28,7 +30,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
         float ripple = exp(-55.*pow(abs(r-2.*(1.-pulse)),2.))*pulse;
         p = q*(1.+.12*ripple)/ratio;
         light = .46+.27*crest+.55*ripple+.13*sin(13.*r-t*2.);
-        gl_Position = vec4(p,0.,1.);
+        gl_Position = vec4(p,.9,1.);
         gl_PointSize = scale*(1.4+1.6*light);
       }`,
     fragmentShader: `
@@ -40,6 +42,10 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   });
   const field = new Points(new PlaneGeometry(2.2,2.6,canvas.clientWidth < 600 ? 65 : 180,144).setIndex(null), material);
   scene.add(field);
+  const map = document.querySelector<HTMLElement>('.map')!;
+  const ribbon = createRibbon();
+  camera.position.z = 1;
+  scene.add(ribbon);
   return (time:number, swirl:number, x:number, y:number, pulse:number) => {
     uniforms.swirl.value = swirl;
     uniforms.pointer.value[0] = x;
@@ -51,6 +57,17 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w,h,false);
     uniforms.scale.value = scale;
     uniforms.clock.value = time;
+    const size = map.clientWidth * (.52 + pulse*.045);
+    camera.left = -canvas.clientWidth;
+    camera.right = canvas.clientWidth;
+    camera.top = canvas.clientHeight;
+    camera.bottom = -canvas.clientHeight;
+    camera.position.z = 2*size;
+    camera.far = 4*size;
+    camera.updateProjectionMatrix();
+    field.frustumCulled = false;
+    ribbon.scale.setScalar(size);
+    ribbon.rotation.set(.21+y*.22,.24+x*.22,time*.105+swirl*.6);
     renderer.render(scene,camera);
   };
 }
