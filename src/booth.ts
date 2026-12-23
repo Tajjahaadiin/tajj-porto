@@ -1,6 +1,7 @@
-import { BoxGeometry, CapsuleGeometry, CircleGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, TorusKnotGeometry, WebGLRenderer } from 'three';
+import { BoxGeometry, CapsuleGeometry, CircleGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, ConeGeometry, CylinderGeometry, MeshBasicMaterial, RingGeometry, WebGLRenderer } from 'three';
 import type { BufferGeometry, Object3D } from 'three';
 
+export const marker = {x:0,z:.55,radius:.65};
 export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({canvas,context});
   renderer.setClearColor(0xffffff);
@@ -24,19 +25,49 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     const disc = part(parent,new CircleGeometry(1,32),0xe1dce4,x,.005,z,w,d,1);
     disc.rotation.x = -Math.PI/2;
   }
-  // Open pavilion, one original sculpture. Flat contact shadows avoid a shadow pass.
-  shadow(scene,0,-2,3.15,1.8);
-  part(scene,cube,0xe9e5eb,0,.09,-2,5.4,.18,2.5);
-  part(scene,cube,0xffe4cd,0,1.92,-3.1,5.2,3.6,.15);
-  for (const side of [-1,1]) {
-    part(scene,cube,coral,side*2.5,1.9,-1, .14,3.6,.14);
-    part(scene,cube,plum,side*2.5,1.9,-3, .14,3.6,.14);
-    for(let i=0;i<8;i++) part(scene,cube,0xe6dfe7,side*1.65,.01,i*.72,.08,.015,.29);
+  const navy=0x103665, blue=0x185293, silver=0xbfc5d0, orange=0xff7708;
+  const stand=new Group();
+  stand.position.z=-2.25;
+  stand.rotation.y=-.24;
+  scene.add(stand);
+  shadow(stand,0,0,3.5,2.1);
+  function panel(color:number,x:number,y:number,z:number,w:number,h:number,d:number) {
+    return part(stand,cube,color,x,y,z,w,h,d);
   }
-  part(scene,cube,coral,0,3.75,-2,5.5,.28,2.6);
-  part(scene,cube,plum,0,.68,-1.85,1.45,1,1.2);
-  part(scene,cube,gold,0,1.19,-1.85,1.5,.05,1.25);
-  const knot = part(scene,new TorusKnotGeometry(.69,.18,96,10),0xbe155b,0,2.36,-1.85);
+  panel(0xdeb98e,0,.06,0,5.6,.12,3.2);
+  for(const side of [-1,1]) {
+    for(const z of [-1.52,1.52]) panel(silver,side*2.72,2,z,.08,4,.08);
+    panel(blue,side*2.72,3.75,0,.06,.46,3);
+    panel(silver,side*2.72,4,0,.1,.05,3.12);
+    panel(navy,side*2.48,2,1.51,.41,3.95,.06);
+    panel(orange,side*2.48,2.48,1.55,.41,.19,.03);
+  }
+  panel(0xffffff,0,3.75,1.51,4.55,.46,.08);
+  panel(silver,0,4,1.51,5.55,.05,.11);
+  for(let i=-1;i<=1;i++) panel(i===0?orange:blue,i*.32,3.75,1.57,.21,.32,.02).rotation.z=-.45;
+  panel(0xf5f5f7,0,1.5,-1.5,5.4,2.85,.08);
+  panel(orange,-1.62,1.5,-1.44,1.7,2.85,.06);
+  panel(navy,-1.62,1.88,-1.37,1.33,.83,.09);
+  panel(0xffffff,-1.62,1.88,-1.31,1.19,.69,.03);
+  panel(navy,1.65,1.5,-1.44,1.8,2.85,.06);
+  panel(blue,-1.54,.62,1.08,1.29,1,.72);
+  panel(0xffffff,-1.54,1.15,1.08,1.4,.09,.83);
+  const cylinder=new CylinderGeometry(1,1,1,18);
+  for(const y of [1.25,2]) {
+    panel(0xffffff,1.65,y,-1.18,1.73,.055,.48);
+    for(let i=0;i<4;i++) part(stand,cylinder,[orange,0xf5f4ea,blue,gold][i],1.1+i*.36,y+.2,-1.15,.12,.34,.12);
+  }
+  part(stand,cylinder,silver,1.35,.56,.63,.055,.9,.055);
+  part(stand,cylinder,0xffffff,1.35,1,.63,.53,.08,.53);
+  part(stand,cylinder,silver,1.35,.14,.63,.29,.06,.29);
+  const yellow=new MeshBasicMaterial({color:0xffe000});
+  const tip=new Mesh(new ConeGeometry(.23,.75,12),yellow);
+  tip.rotation.z=Math.PI;
+  tip.position.set(marker.x,2.55,marker.z);
+  const ring=new Mesh(new RingGeometry(marker.radius-.09,marker.radius,40),yellow);
+  ring.rotation.x=-Math.PI/2;
+  ring.position.set(marker.x,.018,marker.z);
+  scene.add(tip,ring);
   const visitor = new Group();
   scene.add(visitor);
   shadow(visitor,0,0,.48,.34);
@@ -75,7 +106,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
       leg.rotation.x=stride*side*.52;
       arm.rotation.x=-stride*side*.58;
     }
-    knot.rotation.y=x*.36+(4-z)*.35;
+    tip.visible = Math.hypot(x-marker.x,z-marker.z)>marker.radius;
     renderer.render(scene,camera);
   };
 }

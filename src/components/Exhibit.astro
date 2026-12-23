@@ -4,10 +4,19 @@
     <h2 id="space-title">Walk <em>in.</em></h2>
     <p>I built exhibition interactions in Unity and connected them to the browser with JavaScript. This small Three.js scene is a new take on that experience.</p>
     <p class="hint" id="walk-help" hidden>Click the scene, then hold WASD or the arrow keys to walk to the booth. Or use the buttons below.</p>
-    <p role="status">At the booth: a magenta knot loops above a plinth, turning as you approach.</p>
+    <p role="status">Explore the sample collection.</p>
+    <button class="browse" hidden>View products →</button>
+    <dialog aria-labelledby="collection">
+      <small>Booth 01 / Demo catalogue</small>
+      <h3 id="collection">Studio tumblers</h3>
+      <ul>
+        {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li><i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>{name}<span>350 ml</span></li>)}
+      </ul>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
   </header>
   <div class="stage" hidden>
-    <canvas tabindex="0" aria-label="Walk to the sculpture" aria-describedby="walk-help"></canvas>
+    <canvas tabindex="0" aria-label="Walk to the yellow booth marker" aria-describedby="walk-help"></canvas>
     <div class="pad">
       {['Left','Forward','Back','Right'].map((label,i) => <button aria-label={label} data-move={['a','w','s','d'][i]}>{['←','↑','↓','→'][i]}</button>)}
       <button class="reset">Reset</button>
@@ -28,6 +37,14 @@
   .pad {display:flex;gap:6px;justify-content:center;margin:1rem 0}
   button {background:#f5eef4;border-radius:14px;min-width:44px;height:46px;font-weight:700;touch-action:none;user-select:none}
   button:is(:active,:hover) {background:#ffb269}
+  dialog {margin:auto;width:min(92vw,400px);padding:24px;border-radius:22px;color:#103665;background:white}
+  dialog::backdrop {background:#10233b88;backdrop-filter:blur(5px)}
+  h3 {font:750 2rem 'Archivo Variable',sans-serif;letter-spacing:-.05em;margin:8px 0 16px}
+  li {display:flex;align-items:center;gap:18px;padding:12px;border-top:1px solid #d6e1ee}
+  li span {margin-left:auto;font-size:.9rem}
+  li i {width:26px;height:38px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002,transparent,#0002),var(--tone);border-top:5px solid #102e51}
+  dialog button,.browse {background:#103665;color:white;padding:0 18px;margin-top:1rem}
+  dialog button {width:100%}
   .reset {background:none;font-size:1rem;padding:0 .6rem;touch-action:manipulation}
   @media(max-width:800px){ section {grid-template-columns:100%;padding:4rem 5vw 6rem} canvas {height:clamp(290px,90vw,480px)} }
   :global(html.reading) .stage,:global(html.reading) .hint {display:none}
@@ -39,6 +56,12 @@
   const hint = section.querySelector<HTMLElement>('.hint')!;
   const status = section.querySelector<HTMLElement>('[role=status]')!;
   const fallback = status.textContent;
+  const dialog = section.querySelector('dialog')!;
+  const browse = section.querySelector<HTMLButtonElement>('.browse')!;
+  browse.hidden=false;
+  browse.onclick=()=>dialog.showModal();
+  let inside=false;
+  let marker:typeof import('../booth').marker;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const directions = new Map([['w',[0,-1]],['s',[0,1]],['a',[-1,0]],['d',[1,0]],
     ['arrowup',[0,-1]],['arrowdown',[0,1]],['arrowleft',[-1,0]],['arrowright',[1,0]]]);
@@ -48,7 +71,7 @@
   function paint(stride=0) {
     if (stage.hidden || document.hidden) return;
     draw?.(x,z,yaw,stride);
-    const message = z < .55 && Math.abs(x)<1.55 ? 'Knot Study · One continuous curve, three crossings.' : 'Walk towards the magenta knot.';
+    const message = inside ? 'You’re at the booth.' : 'Walk to the yellow marker.';
     if(status.textContent !== message) status.textContent=message;
   }
   function stop() {
@@ -66,8 +89,16 @@
     if(!dx && !dz) return;
     const speed=dt*2.45/Math.hypot(dx,dz);
     x=Math.max(-1.7,Math.min(1.7,x+dx*speed));
-    z=Math.max(-.18,Math.min(4,z+dz*speed));
+    z=Math.max(.18,Math.min(4,z+dz*speed));
     yaw=Math.atan2(-dx,-dz);
+    const hit=Math.hypot(x-marker.x,z-marker.z)<=marker.radius;
+    const entered=hit && !inside;
+    inside=hit;
+    if(entered) {
+      stop();
+      dialog.showModal();
+      return;
+    }
     phase+=dt*10;
     paint(Math.sin(phase));
   }
@@ -75,13 +106,13 @@
     if(reduced.matches || document.querySelector('.cover.paused, html.reading')) return stop();
     move(Math.min(.08,(now-last)/1000));
     last=now;
-    frame=requestAnimationFrame(tick);
+    if(held.size) frame=requestAnimationFrame(tick);
   }
   function start(key:string) {
     if(held.has(key)) return;
     held.add(key);
     if(reduced.matches || document.querySelector('.cover.paused')) { move(.25); stop(); return; }
-    if(!frame) { last=performance.now(); move(.04); frame=requestAnimationFrame(tick); }
+    if(!frame) { last=performance.now(); move(.04); if(held.size) frame=requestAnimationFrame(tick); }
   }
   function release(key:string) { held.delete(key); if(!held.size) stop(); }
   canvas.onkeydown = e => {
@@ -98,7 +129,7 @@
     button.onlostpointercapture=()=>release(key);
     button.onclick=e=>{if(!e.detail){held.add(key);move(.25);stop();}};
   }
-  stage.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{x=yaw=phase=0;z=4;stop();canvas.focus({preventScroll:true});};
+  stage.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{x=yaw=phase=0;z=4;inside=false;stop();canvas.focus({preventScroll:true});};
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',stop);
   function show(enabled:boolean) {
@@ -109,8 +140,9 @@
   async function init() {
     const gl=canvas.getContext('webgl2',{antialias:true});
     if(!gl) return;
-    const {createBooth}=await import('../booth');
-    draw=createBooth(canvas,gl);
+    const booth=await import('../booth');
+    marker=booth.marker;
+    draw=booth.createBooth(canvas,gl);
     canvas.addEventListener('webglcontextlost',()=>show(false));
     canvas.addEventListener('webglcontextrestored',()=>show(true));
     new ResizeObserver(()=>paint()).observe(canvas);
