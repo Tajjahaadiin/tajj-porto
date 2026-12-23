@@ -1,3 +1,5 @@
+import './portal';
+
 const cover = document.querySelector<HTMLElement>('.cover')!;
 const canvas = document.querySelector('canvas')!;
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
