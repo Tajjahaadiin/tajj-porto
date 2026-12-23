@@ -4,14 +4,15 @@ const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
 const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const identity = document.querySelector<HTMLElement>('#identity')!;
+const tagline = document.querySelector<HTMLElement>('#tagline')!;
+const visit = document.querySelector<HTMLAnchorElement>('#visit')!;
 const detail = document.querySelector<HTMLElement>('#detail')!;
 const back = document.querySelector<HTMLButtonElement>('#back')!;
 let active: HTMLButtonElement | undefined;
 let impulse = 0;
 function closeDetail() {
   detail.hidden = true;
-  identity.hidden = false;
+  tagline.hidden = false;
   active?.setAttribute('aria-expanded','false');
   active?.focus();
   active = undefined;
@@ -43,15 +44,17 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('.map > a[data-c
     active = node;
     node.setAttribute('aria-expanded','true');
     detail.querySelector('p')!.textContent = copy;
-    document.querySelector<HTMLAnchorElement>('#visit')!.href = link.hash;
-    identity.hidden = true;
+    detail.querySelector('strong')!.textContent = node.textContent;
+    visit.href = link.hash;
+    visit.textContent = link.dataset.action + ' ↓';
+    tagline.hidden = true;
     detail.hidden = false;
+    if (node.matches(':focus-visible')) visit.focus({preventScroll:true});
     impulse = 1;
   };
 }
 
 const reader = document.querySelector<HTMLButtonElement>('#reader')!;
-const inspect = document.querySelector<HTMLButtonElement>('#inspect')!;
 let reading = false;
 reader.hidden = false;
 reader.onclick = () => {
@@ -73,14 +76,7 @@ async function start() {
     py = 1-2*(e.clientY-rect.top)/rect.height;
   };
   cover.onpointerleave = () => { px = py = 0; };
-  let mesh = false;
-  function paint() { draw(time,vortex,x,y,impulse,mesh); }
-  inspect.onclick = () => {
-    mesh = !mesh;
-    inspect.setAttribute('aria-pressed',String(mesh));
-    inspect.textContent = mesh ? 'Shaded view' : 'View mesh';
-    paint();
-  };
+  function paint() { draw(time,vortex,x,y,impulse); }
   function render(now: number) {
     if (now - last >= 32) {
       const dt = last ? (now-last) / 1000 : 0;
@@ -88,8 +84,8 @@ async function start() {
       last = now;
       x += (px-x)*.14;
       y += (py-y)*.14;
-      const target = Math.floor(time / phaseSeconds) % 2;
-      vortex += (target-vortex) * (1 - Math.exp(-dt * 2));
+      // One continuous 30s loop, with zero velocity at both extremes.
+      vortex = .5 - .5 * Math.cos(Math.PI * time / phaseSeconds);
       impulse *= .93;
       paint();
     }
@@ -98,7 +94,7 @@ async function start() {
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    canvas.hidden = pause.hidden = inspect.hidden = reading || reduced.matches || gl!.isContextLost();
+    canvas.hidden = pause.hidden = reading || reduced.matches || gl!.isContextLost();
     if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
   reader.addEventListener('change',sync);
@@ -114,6 +110,6 @@ async function start() {
   canvas.addEventListener('webglcontextlost',sync);
   canvas.addEventListener('webglcontextrestored',sync);
 }
-function init() { start().catch(() => { canvas.hidden = pause.hidden = inspect.hidden = true; }); }
+function init() { start().catch(() => { canvas.hidden = pause.hidden = true; }); }
 if (reduced.matches) reduced.addEventListener('change',init,{once:true});
 else init();

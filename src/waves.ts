@@ -59,8 +59,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const ribbon = createRibbon();
   camera.position.z = 1;
   scene.add(ribbon);
-  return (time:number, swirl:number, x:number, y:number, pulse:number, mesh:boolean) => {
-    ribbon.material.wireframe = mesh;
+  return (time:number, swirl:number, x:number, y:number, pulse:number) => {
     ribbon.material.uniforms.phase.value = time;
     uniforms.swirl.value = swirl;
     uniforms.pointer.value[0] = x;
@@ -83,7 +82,7 @@ export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     camera.updateProjectionMatrix();
     field.frustumCulled = false;
     ribbon.scale.setScalar(size);
-    ribbon.rotation.set(.21+y*.22,.24+x*.22,time*.105+swirl*.6);
+    ribbon.rotation.set(.21+y*.22,.24+x*.22,time*.105+swirl*.32);
     renderer.render(scene,camera);
   };
 }

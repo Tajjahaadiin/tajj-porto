@@ -1,9 +1,9 @@
 @import "tailwindcss" source("../");
 body { color:#fff2da; background:#100918; font:500 1.125rem/1.5 'Space Grotesk Variable',sans-serif; }
 [hidden] {display:none!important}
-.cover { display:grid; place-items:center; min-height:100svh; padding:40px 0 140px; position:relative; isolation:isolate; background:radial-gradient(ellipse at 0 90%,#702842,transparent 52%),radial-gradient(ellipse at 100% 25%,#502043,transparent 50%); }
+.cover { display:grid; place-items:center; min-height:100svh; padding:32px 0 188px; position:relative; isolation:isolate; background:radial-gradient(ellipse at 0 90%,#702842,transparent 52%),radial-gradient(ellipse at 100% 25%,#502043,transparent 50%); }
 canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
-.map { width:min(96vw,74svh,840px); min-width:min(96vw,380px); aspect-ratio:1; position:relative; container-type:inline-size; }
+.map { width:min(96vw,calc(100svh - 226px),840px); min-width:min(96vw,380px); aspect-ratio:1; position:relative; container-type:inline-size; }
 .core { position:absolute; border-radius:50%; display:grid; place-items:center; text-align:center; }
 .core { inset:23%; padding:4%; color:#321029; background:radial-gradient(circle at 34% 22%,#fff6c0,#ffb868 44%,#fc6b65 73%,#952665 95%); box-shadow:inset -.8cqw -1cqw 3cqw #92225866,0 0 6cqw #ff695448; outline:1px solid #ffd1958c; outline-offset:1cqw; }
 canvas:not([hidden]) + .map .core {
@@ -12,11 +12,13 @@ canvas:not([hidden]) + .map .core {
   text-shadow:0 1px 5px #100918;
 }
 canvas:not([hidden]) + .map .core p { color:#ffcc91; }
-canvas:not([hidden]) + .map .core:has(#detail:not([hidden])) { background:radial-gradient(#100918 52%,transparent 74%); }
 h1 { font:700 6.4cqw/1.02 'Archivo Variable',sans-serif; letter-spacing:-.055em; text-wrap:balance; }
 #identity p { font-size:3.5cqw; margin-top:2cqw; font-weight:700; }
 button {cursor:pointer}
-#detail { font-size:clamp(13px,3cqw,21px); line-height:1.3; text-wrap:balance; }
+#detail { font-size:clamp(14px,1.2vw,17px); line-height:1.4; text-wrap:balance; }
+#detail strong {color:#ffbf84; display:block; margin-bottom:.3em}
+#tagline em {display:block; color:#ffcb99; font-style:normal}
+.intro p { text-wrap:balance; }
 #back { min-height:44px; text-decoration:underline; }
 .map > :is(button,a) {
   --accent:#ffb47c;
@@ -80,10 +82,9 @@ footer { padding-bottom:6rem; }
 @media(prefers-reduced-motion:no-preference){
   .dock[open] nav { animation:enter .2s ease-out; }
 }
-.intro { position:absolute; bottom:25px; text-align:center; max-width:min(90%,62ch); padding-inline:18px; font-size:clamp(15px,1.4vw,20px); text-shadow:0 1px 5px #100918; }
+.intro { position:absolute; bottom:18px; text-align:center; max-width:min(90%,62ch); padding-inline:18px; font-size:clamp(15px,1.4vw,20px); text-shadow:0 1px 5px #100918; }
 .intro a, #visit, #back { display:inline-flex; align-items:center; min-height:44px; color:#ffce97; text-decoration:underline; text-underline-offset:4px; }
 #visit {margin-right:1em}
-#inspect {position:absolute;right:20px;top:12px;min-height:44px; color:#ffcfad; font:14px monospace; text-shadow:0 1px 3px #100918}
 .dock [aria-pressed=true] {background:#ffbf8426}
 .dock summary { background-color:#14091c26; }
 .dock nav { background-color:#190f20de; }
@@ -96,10 +97,8 @@ html.reading .map > :is(button,a)::before,html.reading .map > :is(button,a)::aft
 html.reading .intro {position:static;justify-self:start;text-align:left;padding:0}
 html.reading * {animation:none!important;transition:none!important}
 @media(max-width:600px){
-  .cover {padding:64px 0 170px}
-  .intro {bottom:62px}
-  #detail {font-size:max(12px,3.55cqw)}
-  #visit,#back {color:inherit}
+  .cover {padding:44px 0 234px}
+  .intro {bottom:68px; width:100%; padding:0}
 }
 @media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:no-preference){
