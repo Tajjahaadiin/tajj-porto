@@ -1,8 +1,8 @@
 const cover = document.querySelector<HTMLElement>('.cover')!;
 const canvas = document.querySelector('canvas')!;
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
-const mode = document.querySelector<HTMLButtonElement>('#mode')!;
-const controls = document.querySelector<HTMLElement>('.controls')!;
+const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
+const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const identity = document.querySelector<HTMLElement>('#identity')!;
 const detail = document.querySelector<HTMLElement>('#detail')!;
@@ -18,7 +18,16 @@ function closeDetail() {
 }
 back.onclick = closeDetail;
 document.addEventListener('keydown', e => {
-  if (active && e.key === 'Escape') closeDetail();
+  if (e.key !== 'Escape') return;
+  if (dock.open) {
+    dock.open = false;
+    dock.querySelector('summary')!.focus();
+  } else if (active) closeDetail();
+});
+document.addEventListener('click', e => {
+  if (!(e.target instanceof Element)) return;
+  if (dock.open && (!dock.contains(e.target) || e.target.closest('a'))) dock.open = false;
+  if (e.target.closest('.dock a[href="#home"]') && active) closeDetail();
 });
 // Native anchors still reach the complete text when JavaScript is unavailable.
 for (const link of document.querySelectorAll<HTMLAnchorElement>('.map a[href^="#"]')) {
@@ -46,7 +55,7 @@ async function start() {
   const { createField } = await import('./waves');
   const draw = createField(canvas, gl);
   let visible = false, paused = false, frame = 0, last = 0, time = 0;
-  let vortex = 0, target = 0, x = 0, y = 0, px = 0, py = 0;
+  let vortex = 0, x = 0, y = 0, px = 0, py = 0;
   cover.onpointermove = e => {
     const rect = cover.getBoundingClientRect();
     px = 2*(e.clientX-rect.left)/rect.width-1;
@@ -55,12 +64,13 @@ async function start() {
   cover.onpointerleave = () => { px = py = 0; };
   function render(now: number) {
     if (now - last >= 32) {
-      const dt = Math.min(60, now-last) / 1000;
+      const dt = last ? (now-last) / 1000 : 0;
       time += dt;
       last = now;
       x += (px-x)*.14;
       y += (py-y)*.14;
-      vortex += (target-vortex)*.11;
+      const target = Math.floor(time / phaseSeconds) % 2;
+      vortex += (target-vortex) * (1 - Math.exp(-dt * 2));
       impulse *= .93;
       draw(time,vortex,x,y,impulse);
     }
@@ -68,14 +78,10 @@ async function start() {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    canvas.hidden = controls.hidden = reduced.matches || gl!.isContextLost();
+    last = 0;
+    canvas.hidden = pause.hidden = reduced.matches || gl!.isContextLost();
     if (!canvas.hidden && !paused && visible && !document.hidden) frame = requestAnimationFrame(render);
   }
-  mode.onclick = () => {
-    target = 1-target;
-    mode.setAttribute('aria-pressed',String(!!target));
-    if (paused) draw(time,vortex=target,x,y,0);
-  };
   pause.onclick = () => {
     paused = !paused;
     pause.textContent = paused ? 'Play motion' : 'Pause motion';
@@ -87,6 +93,6 @@ async function start() {
   canvas.addEventListener('webglcontextlost',sync);
   canvas.addEventListener('webglcontextrestored',sync);
 }
-function init() { start().catch(() => { canvas.hidden = controls.hidden = true; }); }
+function init() { start().catch(() => { canvas.hidden = pause.hidden = true; }); }
 if (reduced.matches) reduced.addEventListener('change',init,{once:true});
 else init();

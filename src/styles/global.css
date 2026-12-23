@@ -49,10 +49,32 @@ button {cursor:pointer}
   .map > :is(button,a):nth-child(n+4) { top:85%; flex-direction:column-reverse; }
   .map > :is(button,a)::before { display:none; }
 }
-.controls { position:absolute; bottom:10px; display:flex; gap:12px; }
-.controls button { font-size:14px; padding:0 1em; min-height:44px; background:#170e1deb; border-radius:24px; border:1px solid #ac747a; }
-.controls button[aria-pressed=true] {color:#251020;background:#ffbf84}
-section,footer { margin:0 5vw; padding:3rem 0; }
+.dock {
+  position:fixed; z-index:10; left:max(16px,env(safe-area-inset-left));
+  bottom:max(12px,env(safe-area-inset-bottom)); font-size:16px;
+}
+.dock summary,.dock nav {
+  background:linear-gradient(140deg,#66394a99,#180f24e6);
+  backdrop-filter:blur(20px) saturate(155%);
+  border:1px solid #ffe1c75c;
+  box-shadow:inset 0 1px #ffffff24,0 8px 32px #09031066;
+}
+.dock summary { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 19px; cursor:pointer; border-radius:32px; list-style:none; }
+.dock summary::-webkit-details-marker { display:none; }
+.dock span { width:17px; display:grid; gap:5px; }
+.dock span::before,.dock span::after { content:''; height:2px; background:#ffbf84; }
+.dock[open] span::before { transform:translateY(3.5px) rotate(45deg); }
+.dock[open] span::after { transform:translateY(-3.5px) rotate(-45deg); }
+.dock nav { position:absolute; bottom:calc(100% + 10px); width:min(235px,85vw); padding:9px; border-radius:22px; max-height:calc(100dvh - 100px); overflow:auto; }
+.dock nav > * { display:flex; align-items:center; min-height:44px; padding:0 14px; border-radius:12px; width:100%; }
+.dock nav > :is(:hover,:focus-visible) { background:#ffbf8426; }
+#motion { color:#ffcb99; border-top:1px solid #ffffff24; }
+footer { padding-bottom:6rem; }
+@media(prefers-reduced-motion:no-preference){
+  .dock[open] nav { animation:enter .2s ease-out; }
+}
+section,footer { margin:0 5vw; padding-top:3rem; }
+section { padding-bottom:3rem; }
 section { border-top:1px solid #ffffff40; display:grid; grid-template-columns:2fr 3fr; gap:1rem; }
 section p { font-size:clamp(21px,2.6vw,44px); letter-spacing:-.04em; }
 section:target h2,footer a { color:#ffbc85; }

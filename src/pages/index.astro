@@ -14,7 +14,18 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
   <meta name="description" content="Software engineer working on web applications and interactive 3D experiences." />
 </head>
 <body>
-  <div class="cover">
+  <details class="dock">
+    <summary><span aria-hidden="true"></span>Menu</summary>
+    <nav aria-label="Quick navigation">
+      <a href="#home">Home</a>
+      <a href="#web">Web systems</a>
+      <a href="#space">Interactive 3D</a>
+      <a href="#work">Selected Works</a>
+      <a href={contact}>LinkedIn ↗</a>
+      <button id="motion" hidden>Pause motion</button>
+    </nav>
+  </details>
+  <div class="cover" id="home">
     <canvas aria-hidden="true" hidden></canvas>
     <nav class="map" aria-label="Portfolio">
       <div class="core" aria-live="polite">
@@ -32,10 +43,7 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
       <a href="#work">Selected Works</a>
       <a href={contact}>LinkedIn ↗</a>
     </nav>
-    <div class="controls" hidden>
-      <button id="mode" aria-pressed="false">Vortex</button>
-      <button id="motion">Pause motion</button>
-    </div>
+
   </div>
   <script src="../motion.ts"></script>
   <main>
