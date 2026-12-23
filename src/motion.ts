@@ -9,8 +9,8 @@ remix.onclick = () => cover.toggleAttribute('data-remix');
 async function start() {
   const gl = canvas.getContext('webgl2');
   if (!gl) return;
-  const { createPrint } = await import('./waves');
-  const draw = createPrint(canvas, gl);
+  const { createField } = await import('./waves');
+  const draw = createField(canvas, gl);
   let visible = false, paused = false, frame = 0, last = 0, time = 0;
   function render(now: number) {
     if (now - last >= 32) {

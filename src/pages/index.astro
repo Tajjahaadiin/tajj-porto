@@ -2,9 +2,6 @@
 import '@fontsource-variable/space-grotesk/index.css';
 import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
-// Deterministic torn edges, generated once at build time.
-const edge = Array.from({ length: 101 }, (_, i) => [i, (i * 73 % 11) / 3 + Math.sin(i * .38)]);
-const tear = 'polygon(' + [...edge.map(([x,y]) => x+'% '+y+'%'), ...edge.map(([x,y]) => (100-x)+'% '+(100-y)+'%')].join(',') + ')';
 const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 ---
 <!doctype html>
@@ -12,27 +9,26 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='yellow'/%3E%3Ctext y='23' font-size='20'%3E/%3E%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='cyan'/%3E%3Ctext y='23' font-size='20'%3E/%3E%3C/text%3E%3C/svg%3E" />
   <title>Tajjuddiin Auliya Ahaadiin — Software Engineer</title>
   <meta name="description" content="Software engineer working on web applications and interactive 3D experiences." />
 </head>
 <body>
-  <div class="cover" style={{ "--tear": tear }}>
+  <div class="cover">
     <canvas aria-hidden="true" hidden></canvas>
     <header>
       <strong>TA/A</strong>
       <nav><a href="#work">Work</a><a href={contact}>LinkedIn ↗</a></nav>
     </header>
-    <div class="poster">
+    <div class="identity">
       <h1><span>Tajjuddiin Auliya Ahaadiin</span> <span>Software Engineer</span></h1>
-      <div class="registration" aria-hidden="true"></div>
     </div>
     <div class="colophon">
       <p>I build <a href="#web">web systems</a> and <a href="#space">interactive 3D</a> experiences.</p>
       <div class="controls"><button id="motion" hidden>Pause motion</button><button id="remix" hidden>↯ Remix</button></div>
     </div>
   </div>
-  <script src="../print.ts"></script>
+  <script src="../motion.ts"></script>
   <main>
     <section id="web"><h2>01 / Web systems</h2><p>I built multi-step approval workflows for HR teams and automated the consolidation of personnel data into reports.</p></section>
     <section id="space"><h2>02 / Interactive 3D</h2><p>I programmed exhibit interactions in Unity and connected a virtual exhibition to the browser using JavaScript.</p></section>

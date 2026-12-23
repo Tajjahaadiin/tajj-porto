@@ -1,6 +1,6 @@
 import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer } from 'three';
 
-export function createPrint(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function createField(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context });
   const camera = new OrthographicCamera(-1,1,1,-1,0,2);
   const scene = new Scene();
@@ -13,19 +13,18 @@ export function createPrint(canvas: HTMLCanvasElement, context: WebGL2RenderingC
       varying vec2 coord;
       uniform float clock, remix, aspect;
       void main(){
-        float t = clock * .42;
-        vec2 p = (coord-.5)*vec2(aspect,1.);
-        float bend = p.y + .13*sin(5.*p.x+t) + .065*cos(9.*p.x+3.*p.y-t);
-        float ink = 4.*bend + .7*sin(4.*p.y-t) + p.x + .18*t;
-        float stripe = fract(ink);
-        vec3 paper = mix(vec3(.76,.69,1.),vec3(1.,.48,.72),remix);
-        vec3 dark = vec3(.085,.06,.17);
-        vec3 color = mix(paper, dark, smoothstep(.52,.53,stripe));
-        if (stripe>.61) {
-          vec2 tile = vec2(21.*p.x + 2.*sin(6.*bend+t), ink*5.);
-          float check = mod(floor(tile.x)+floor(tile.y),2.);
-          color = mix(dark,vec3(1.,.96,.89),check);
+        float t = clock * .34;
+        vec2 p = coord - .5;
+        vec3 color = vec3(.018,.03,.084);
+        vec3 hue = mix(vec3(.05,.92,.98), vec3(1.,.25,.6), remix);
+        for(int i=0;i<3;i++) {
+          float n = float(i);
+          float d = abs(p.y + .16*sin(p.x*5.+t+n*.45) - p.x*.50) - .28 + .035*n;
+          float lines = pow(.5+.5*cos(d*360.),5.);
+          color += mix(hue, vec3(.39,.18,1.),n*.46) *
+            (.25*exp(-abs(d)*14.) + lines*.56*exp(-abs(d)*29.));
         }
+        color *= .23 + .77*smoothstep(.08,.32,abs(p.y));
         gl_FragColor = vec4(color,1.);
       }`
   });
