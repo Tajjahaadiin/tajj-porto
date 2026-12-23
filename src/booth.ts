@@ -90,7 +90,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     part(visitor,sphere,plum,side*.105,1.56,-.26,.025,.035,.025);
     return {leg,arm,side};
   });
-  return (x:number,z:number,yaw:number,stride:number) => {
+  return (x:number,z:number,yaw:number,stride:number,lift:number) => {
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if (!w || !h) return;
     const scale = Math.min(devicePixelRatio,1.6,Math.sqrt(680000/(w*h)));
@@ -106,6 +106,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
       leg.rotation.x=stride*side*.52;
       arm.rotation.x=-stride*side*.58;
     }
+    tip.position.y=2.55+lift;
     tip.visible = Math.hypot(x-marker.x,z-marker.z)>marker.radius;
     renderer.render(scene,camera);
   };

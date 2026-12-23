@@ -10,8 +10,16 @@
       <small>Booth 01 / Demo catalogue</small>
       <h3 id="collection">Studio tumblers</h3>
       <ul>
-        {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li><i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>{name}<span>350 ml</span></li>)}
+        {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li data-price={85000+i*5000}>
+          <i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>
+          <div>{name}<span>350 ml</span><strong>Rp{85+i*5}.000</strong></div>
+          <button data-minus aria-label={'Remove one '+name} hidden>−</button>
+          <output hidden>0</output>
+          <button data-plus aria-label={'Add '+name+' to cart'}>Add</button>
+        </li>)}
       </ul>
+      <div class="cart" aria-live="polite">Cart empty</div>
+      <button class="clear" hidden>Empty cart</button>
       <form method="dialog"><button>Close</button></form>
     </dialog>
   </header>
@@ -37,11 +45,17 @@
   .pad {display:flex;gap:6px;justify-content:center;margin:1rem 0}
   button {background:#f5eef4;border-radius:14px;min-width:44px;height:46px;font-weight:700;touch-action:none;user-select:none}
   button:is(:active,:hover) {background:#ffb269}
-  dialog {margin:auto;width:min(92vw,400px);padding:24px;border-radius:22px;color:#103665;background:white}
+  dialog {margin:auto;width:min(94vw,440px);padding:clamp(12px,4vw,24px);border-radius:22px;color:#103665;background:white}
   dialog::backdrop {background:#10233b88;backdrop-filter:blur(5px)}
   h3 {font:750 2rem 'Archivo Variable',sans-serif;letter-spacing:-.05em;margin:8px 0 16px}
-  li {display:flex;align-items:center;gap:18px;padding:12px;border-top:1px solid #d6e1ee}
-  li span {margin-left:auto;font-size:.9rem}
+  li {display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid #d6e1ee}
+  li div {margin:0 auto 0 4px;font-size:1rem}
+  li span {display:block;font-size:.75rem}
+  li strong {font-size:.9rem}
+  .cart {padding:14px 0;border-top:2px solid #103665;font-weight:700;font-size:1rem}
+  dialog li button,dialog .clear {width:auto;margin:0;padding:0 8px;font-size:1rem;background:#e7eef6;color:#103665}
+  dialog li button:hover,dialog .clear:hover {background:#ffc26f}
+  dialog button {touch-action:manipulation}
   li i {width:26px;height:38px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002,transparent,#0002),var(--tone);border-top:5px solid #102e51}
   dialog button,.browse {background:#103665;color:white;padding:0 18px;margin-top:1rem}
   dialog button {width:100%}
@@ -58,6 +72,33 @@
   const fallback = status.textContent;
   const dialog = section.querySelector('dialog')!;
   const browse = section.querySelector<HTMLButtonElement>('.browse')!;
+  const products=Array.from(dialog.querySelectorAll<HTMLElement>('li[data-price]'));
+  const quantities=products.map(()=>0);
+  const currency=new Intl.NumberFormat('id-ID');
+  const clear=dialog.querySelector<HTMLButtonElement>('.clear')!;
+  function updateCart() {
+    let count=0, total=0;
+    products.forEach((row,i)=>{
+      const qty=quantities[i];
+      count+=qty;
+      total+=qty*Number(row.dataset.price);
+      const output=row.querySelector('output')!;
+      const minus=row.querySelector<HTMLButtonElement>('[data-minus]')!;
+      const plus=row.querySelector<HTMLButtonElement>('[data-plus]')!;
+      output.value=String(qty);
+      if(!qty && document.activeElement===minus) plus.focus();
+      minus.hidden=output.hidden=!qty;
+      plus.textContent=qty ? '+' : 'Add';
+    });
+    clear.hidden=!count;
+    dialog.querySelector('.cart')!.textContent=count ? 'Cart ('+count+') · Subtotal Rp'+currency.format(total) : 'Cart empty';
+    browse.textContent=count ? 'View cart ('+count+') →' : 'View products →';
+  }
+  products.forEach((row,i)=>{
+    row.querySelector<HTMLButtonElement>('[data-plus]')!.onclick=()=>{quantities[i]++;updateCart();};
+    row.querySelector<HTMLButtonElement>('[data-minus]')!.onclick=()=>{quantities[i]--;updateCart();};
+  });
+  clear.onclick=()=>{quantities.fill(0);updateCart();dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();};
   browse.hidden=false;
   browse.onclick=()=>dialog.showModal();
   let inside=false;
@@ -68,9 +109,30 @@
   const held = new Set<string>();
   let x=0, z=4, yaw=0, phase=0, frame=0, last=0;
   let draw: ReturnType<typeof import('../booth').createBooth> | undefined;
+  let visible=false, idle=0;
+  function floating() {
+    return visible && !inside && !stage.hidden && !document.hidden && !dialog.open &&
+      !reduced.matches && !document.querySelector('.cover.paused, html.reading');
+  }
+  function syncMarker() {
+    clearInterval(idle);
+    if(floating()) idle=window.setInterval(()=>{ if(!frame) paint(); },50);
+    if(!frame) paint();
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    syncMarker();
+  }).observe(canvas);
+  const observer=new MutationObserver(syncMarker);
+  observer.observe(document.documentElement,{attributeFilter:['class']});
+  observer.observe(document.querySelector('.cover')!,{attributeFilter:['class']});
+  observer.observe(dialog,{attributeFilter:['open']});
+  reduced.addEventListener('change',syncMarker);
+  document.addEventListener('visibilitychange',syncMarker);
   function paint(stride=0) {
     if (stage.hidden || document.hidden) return;
-    draw?.(x,z,yaw,stride);
+    const lift = floating() ? .22*Math.sin(performance.now()*.004) : 0;
+    draw?.(x,z,yaw,stride,lift);
     const message = inside ? 'You’re at the booth.' : 'Walk to the yellow marker.';
     if(status.textContent !== message) status.textContent=message;
   }
@@ -93,7 +155,9 @@
     yaw=Math.atan2(-dx,-dz);
     const hit=Math.hypot(x-marker.x,z-marker.z)<=marker.radius;
     const entered=hit && !inside;
+    const left=inside && !hit;
     inside=hit;
+    if(left) syncMarker();
     if(entered) {
       stop();
       dialog.showModal();
@@ -129,7 +193,7 @@
     button.onlostpointercapture=()=>release(key);
     button.onclick=e=>{if(!e.detail){held.add(key);move(.25);stop();}};
   }
-  stage.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{x=yaw=phase=0;z=4;inside=false;stop();canvas.focus({preventScroll:true});};
+  stage.querySelector<HTMLButtonElement>('.reset')!.onclick=()=>{x=yaw=phase=0;z=4;inside=false;stop();syncMarker();canvas.focus({preventScroll:true});};
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',stop);
   function show(enabled:boolean) {
