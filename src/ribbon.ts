@@ -13,7 +13,7 @@ export function createRibbon() {
   surface.computeVertexNormals();
   return new Mesh(surface, new ShaderMaterial({
     side:DoubleSide,
-    uniforms:{ phase:{value:0} },
+    uniforms:{ phase:{value:0}, reveal:{value:1} },
     vertexShader: `
       uniform float phase;
       varying vec3 n;
@@ -26,6 +26,7 @@ export function createRibbon() {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.);
       }`,
     fragmentShader: `
+      uniform float reveal;
       varying vec3 n;
       varying float across;
       void main(){
@@ -34,7 +35,11 @@ export function createRibbon() {
         float shine = pow(max(0.,dot(N,normalize(vec3(.45,.55,.8)))),10.);
         vec3 color = mix(vec3(.27,.045,.29),vec3(1.,.32,.34),smoothstep(-.8,.55,lit));
         color += vec3(.4,.52,.23)*smoothstep(.3,1.,lit) + shine*vec3(.95,.62,.48);
-        color *= .94+.06*cos(100.53*across);
+        float rim = pow(1.-abs(N.z),3.);
+        color += rim*vec3(.48,.18,.34);
+        float fibre = cos(201.06*across);
+        color *= .94+.045*fibre+.015*cos(603.18*across);
+        if (fibre < 1.-2.*reveal) discard;
         color += vec3(.9,.55,.32)*smoothstep(.47,.5,abs(across-.5));
         gl_FragColor = vec4(color,1.);
       }`
