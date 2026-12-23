@@ -1,5 +1,6 @@
 // Shared by the two lazy-loaded scenes for the lifetime of this page.
-export const studio = { booth:'Expo', color:'#185293', decor:'Clean', character:'Scout' };
+export const lighting = ['Day', 'Sunset', 'Night'] as const;
+export const studio = { booth:'Expo', color:'#185293', decor:'Clean', character:'Scout', light:'Day' };
 export const studioEvents = new EventTarget();
 export let souvenir: {name:string; color:string} | undefined;
 export function carry(item?: typeof souvenir) {
@@ -8,9 +9,9 @@ export function carry(item?: typeof souvenir) {
 }
 let previous:typeof studio | undefined;
 const presets = [
-  {booth:'Market',color:'#287459',decor:'Plants',character:'Artist'},
-  {booth:'Expo',color:'#682456',decor:'Balloons',character:'DJ'},
-  {booth:'Market',color:'#e65527',decor:'Clean',character:'Scout'},
+  {booth:'Market',color:'#287459',decor:'Plants',character:'Artist',light:'Day'},
+  {booth:'Expo',color:'#862e69',decor:'Balloons',character:'DJ',light:'Night'},
+  {booth:'Market',color:'#e65527',decor:'Clean',character:'Scout',light:'Sunset'},
 ];
 export function customize(changes:Partial<typeof studio>) {
   if(!Object.entries(changes).some(([key,value])=>studio[key as keyof typeof studio]!==value)) return;

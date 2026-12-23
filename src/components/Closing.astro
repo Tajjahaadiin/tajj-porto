@@ -1,39 +1,140 @@
 ---
+import Chapter from './Chapter.astro';
 const { contact } = Astro.props;
 ---
-<section id="work">
-  <div><small>04 / Personal projects</small><h2>Selected Works</h2></div>
-  <p>Project write-ups are in progress.</p>
+<section class="room" id="work" aria-labelledby="work-title">
+  <div>
+    <Chapter number="04" label="Personal projects" />
+    <h2 class="room-title" id="work-title">Selected Works</h2>
+  </div>
+  <p class="progress">
+    <svg width="50" height="41" viewBox="0 0 50 41" fill="none" aria-hidden="true">
+      <path d="M3 34 1 6Q1 3 4 3H18L23 9H42Q45 9 45 12V36H5Z" fill="#4c1c33"/>
+      <path d="M8 29 6 11 37 5 41 25" fill="#fff6da"/>
+      <path d="M3 35 8 17Q8 15 11 15H46Q49 15 48 18L43 36H6Q3 36 3 35Z" stroke="#4c1c33" stroke-width="2" fill="#ff8144"/>
+      <path d="M14 22H24" stroke="#4c1c33" stroke-width="2"/>
+    </svg>
+    Project write-ups are in progress.
+  </p>
 </section>
-<section id="about">
-  <small>05 / About me</small>
-  <div><h2>Between forms<br/>and <em>form.</em></h2>
-  <p>I'm Tajjuddiin Auliya Ahaadiin. I studied Informatics Education at Universitas Negeri Malang. I’ve worked on personnel software and virtual exhibitions.</p>
-  <p>One question connects those jobs for me: when someone clicks, how can I make what happens next clear?</p></div>
+<section class="room" id="about" aria-labelledby="about-title">
+  <div class="bio">
+    <Chapter number="05" label="About me" />
+    <h2 class="room-title" id="about-title"><span class="word">Hi, I’m</span><br/><em class="word">Tajjuddiin.</em></h2>
+    <p>I’m a software engineer. I studied Informatics Education at Universitas Negeri Malang and have worked on HR software and virtual exhibitions.</p>
+    <p>Whether it’s a leave request or a walk through a 3D booth, I keep coming back to one question: <strong>when someone clicks, how do I make what happens next clear?</strong></p>
+  </div>
+  <div class="terminal ornament">
+    <img src="/studio/terminal.webp" alt="" width="774" height="646" loading="lazy" />
+    <button class="power" type="button" hidden aria-pressed="false" aria-label="Wake the screen to see your studio character">
+      <svg class="pixels" aria-hidden="true" viewBox="0 0 770 646" fill="none">
+        <g transform="matrix(1 .29 0 1 206 136)">
+          <rect width="280" height="224" rx="12" fill="#33172d"/>
+          <g transform="translate(42 16) scale(9)">
+            <path fill="#fc9e66" d="M4 5H15V12H4ZM2 14H4V18H2ZM15 14H17V18H15Z"/>
+            <path fill="#140e27" d="M4 6H6V8H4ZM13 6H15V8H13ZM7 8H8V10H7ZM11 8H12V10H11ZM8 11H11V12H8Z"/>
+            <path class="outfit" d="M4 13H15V18H4ZM2 13H4V16H2ZM15 13H17V16H15Z"/>
+            <path fill="#fce0be" d="M5 18H9V20H5ZM10 18H14V20H10Z"/>
+            <path class="cap" fill="#ffbb39" d="M5 2H14V3H15V5H17V6H3V5H4V3H5Z"/>
+            <path class="hair" fill="#ef6297" d="M7 0H12V3H14V4H15V7H12V5H8V6H4V4H5V3H7Z"/>
+            <path class="phones" fill="#79e6d6" d="M6 2H13V3H15V5H16V7H17V11H14V7H15V5H14V4H13V3H6V4H5V5H4V7H5V11H2V7H3V5H4V3H6Z"/>
+            <path fill="#ff728a" d="M18 1H20V2H21V1H23V2H24V4H23V5H22V6H21V7H20V6H19V5H18V4H17V2H18Z"/>
+          </g>
+        </g>
+      </svg>
+      <span class="prompt" aria-hidden="true">
+        <svg width="36" height="34" viewBox="0 0 36 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 30Q24 30 27 4M19 12 27 4 32 15"/></svg>
+        <span class="switch-on">Wake the screen</span><span class="switch-off">Back to code</span>
+      </span>
+    </button>
+  </div>
 </section>
-<footer id="contact">
-  <small>06 / Contact</small>
-  <h2>What are you<br/>building?</h2>
-  <a class="connect" href={contact}>Connect on LinkedIn ↗</a>
-  <a class="home" href="#home">Back to the sculpture ↑</a>
+<footer class="room" id="contact" aria-labelledby="contact-title">
+  <div class="closing-copy">
+    <Chapter number="06" label="Contact" />
+    <h2 id="contact-title" class="room-title"><span class="word">What are</span><br/><span class="word">you</span> <em class="word">building?</em></h2>
+    <a class="connect action-link" href={contact}>Connect on LinkedIn
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3H17V16"/></svg>
+    </a>
+  </div>
+  <img class="coil ornament" alt="" loading="lazy" src="/studio/coil.webp" width="804" height="742" />
+  <div class="sign-off">
+    <span>Tajjuddiin Auliya Ahaadiin</span>
+    <a class="home" href="#home">Back to the sculpture ↑</a>
+  </div>
 </footer>
 <style>
-  section,footer {padding:9vw 7vw;position:relative;isolation:isolate;overflow:hidden}
-  section {display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center}
-  small {font:14px monospace;letter-spacing:.09em;text-transform:uppercase}
-  h2 {font:800 clamp(48px,8vw,180px)/.93 'Archivo Variable';letter-spacing:-.075em;margin:2rem 0}
-  p {max-width:40ch;margin-top:1rem;font-size:clamp(18px,1.6vw,30px)}
-  a {text-decoration:underline;text-underline-offset:.2em}
-  #work {background:#ffb571;color:#2a1022;padding-block:2.25rem;gap:1rem}
-  #work h2 {font-size:clamp(2rem,4vw,4rem);margin:.6rem 0 0}
-  #work p {margin:0}
-  #about {background:#f5e7d7;color:#341534;align-items:start}
-  #about h2 {font-size:clamp(48px,6.8vw,150px);margin-top:0}
-  em {font:italic 1.2em Georgia,serif;color:#9e2c51}
-  footer {background:radial-gradient(ellipse at 90% 100%,#ff944e,#a42c55 18%,#311132 50%,#0c0614 85%);padding-bottom:7rem}
-  footer::before {content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 100% 110%,transparent 0 21px,#ffe9c542 22px,transparent 23px);mask-image:linear-gradient(90deg,transparent 28%,black)}
-  .connect {display:inline-block;padding:1rem 1.5rem;background:#ffe2b7;color:#291126;border-radius:4rem;text-decoration:none}
-  .connect:hover {background:white}
-  .home {display:block;width:fit-content;margin-top:4rem;padding:10px;background:#190921b0}
-  @media(max-width:720px){section {grid-template-columns:1fr}section,footer {padding-block:4rem 6rem}}
+  #work,#about {color:var(--plum);padding-inline:var(--gutter)}
+  #work {--accent:#72223b;background:#ffb465;padding-block:2.25rem;display:flex;align-items:center;justify-content:space-between;gap:1.2rem}
+  #work h2 {font-size:clamp(2.1rem,3.8vw,4rem);margin:.65rem 0 0}
+  .progress {display:flex;align-items:center;gap:1rem;font-size:1rem}
+  .progress svg {flex:none;rotate:-8deg;transition:rotate var(--transition,0s)}
+  #work:hover .progress svg {rotate:4deg}
+  #about {--accent:#a8284e;display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:7%;padding-block:clamp(5rem,9vw,10rem);background:radial-gradient(ellipse at 18% 57%,#ffd89e 0,transparent 43%),#fff2dc}
+  .bio {grid-area:1/2}
+  .bio h2 {font-size:clamp(3.7rem,8vw,7.5rem)}
+  .bio p:not(.chapter) {max-width:43ch;margin-top:1.15rem}
+  .terminal {position:relative;grid-area:1/1}
+  .terminal img {width:100%;filter:drop-shadow(0 22px 14px #802e282b)}
+  .power,.pixels {position:absolute;inset:0;width:100%;height:100%}
+  .power {border-radius:24px;color:#762441}
+  .prompt {position:absolute;top:99%;left:20%;display:flex;align-items:center;gap:.55rem;min-height:44px;font-size:.95rem;font-weight:650}
+  .prompt svg {margin-top:-1rem}
+  .power:is(:hover,:focus-visible) .prompt {text-decoration:underline;text-underline-offset:4px}
+  .pixels,.switch-off,.power[aria-pressed=true] .switch-on {display:none}
+  .power[aria-pressed=true] :is(.pixels,.switch-off) {display:block}
+  .pixels {--suit:#ff6338;filter:drop-shadow(0 0 3px #ffbb7c73)}
+  @media(prefers-reduced-motion:no-preference) {
+    :global(html:not(.reading) body:not(:has(.cover.paused))) .power[aria-pressed=true] .pixels {
+      animation:boot .28s ease-out;
+    }
+    @keyframes boot {from {clip-path:inset(47% 0 52%)} to {clip-path:inset(0)}}
+  }
+  .outfit {fill:var(--suit)}
+  .hair,.phones,[data-visitor=Artist] .cap,[data-visitor=DJ] .cap {display:none}
+  [data-visitor=Artist] .hair,[data-visitor=DJ] .phones {display:block}
+  [data-visitor=Artist] .pixels {--suit:#ef6297}
+  [data-visitor=DJ] .pixels {--suit:#37baa9}
+  footer {--accent:#ffad72;background:radial-gradient(ellipse at 86% 68%,#7c204a 0,#33102e 31%,transparent 65%),#150c21;padding:clamp(6rem,10vw,13rem) var(--gutter) 2.8rem;color:var(--ivory);overflow:hidden}
+  footer .room-title {font-size:clamp(4rem,8.25vw,8rem);margin-bottom:2.4rem}
+  .closing-copy {position:relative;z-index:1;width:fit-content}
+  .room .connect:hover {background:#ffc087}
+  .coil {width:min(47vw,780px);position:absolute;right:calc(var(--gutter) - 11vw);top:45%;translate:0 -50%;rotate:-17deg;z-index:-1;pointer-events:none}
+  .sign-off {display:flex;gap:1rem;align-items:center;justify-content:space-between;margin-top:clamp(5rem,12vw,12rem);border-top:1px solid #fff0da59;padding:1.3rem 0 0;font-size:.98rem}
+  .home {display:inline-flex;align-items:center;min-height:44px;color:#ffcb9a}
+  .home:hover {text-decoration:underline;text-underline-offset:5px}
+  @supports (animation-timeline:view()) {
+    @media(prefers-reduced-motion:no-preference){
+      :global(html:not(.reading) body:not(:has(.cover.paused))) .coil {
+        animation:wind linear both;animation-timeline:view();animation-range:entry 0% cover 68%;
+      }
+      @keyframes wind {from {rotate:-41deg} to {rotate:12deg}}
+    }
+  }
+  :global(html.reading) #about {display:block}
+  @media(max-width:800px){
+    #work {flex-direction:column;align-items:flex-start;gap:1rem}
+    .progress {gap:.7rem;font-size:.95rem}
+    .progress svg {width:36px;height:31px}
+    #about {grid-template-columns:100%;gap:2rem;padding-block:4rem 6rem;background:radial-gradient(ellipse at 50% 77%,#ffd89e,transparent 45%),#fff2dc}
+    .bio {grid-area:auto}
+    .bio h2 {font-size:clamp(3.55rem,13vw,6rem)}
+    .terminal {grid-area:auto;width:min(90%,390px);justify-self:center}
+    .prompt {font-size:.9rem;left:16%}
+    footer {padding-block:4rem 4.75rem}
+    footer .room-title {font-size:clamp(2.85rem,12.35vw,5rem);margin-bottom:1.6rem}
+    .coil {position:relative;top:auto;right:auto;translate:0;width:min(86%,440px);margin:2.4rem auto 0}
+    .sign-off {flex-direction:column;gap:.3rem;margin-top:2.4rem;padding-top:1.2rem}
+  }
 </style>
+<script>
+  import { studio, studioEvents } from '../studio';
+  const power = document.querySelector<HTMLButtonElement>('#about .power')!;
+  function syncVisitor() { power.dataset.visitor = studio.character; }
+  studioEvents.addEventListener('change', syncVisitor);
+  syncVisitor();
+  power.hidden = false;
+  power.onclick = () => {
+    power.setAttribute('aria-pressed', String(power.getAttribute('aria-pressed') !== 'true'));
+  };
+</script>

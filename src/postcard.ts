@@ -19,7 +19,7 @@ export async function savePostcard(scene:HTMLCanvasElement, render:()=>void) {
   ctx.font='700 30px "Space Grotesk Variable", sans-serif';
   ctx.fillText('CREATIVE LAB   /   BOOTH PRINT',88,121);
   ctx.drawImage(stamp,1010,54,104,104);
-  ctx.fillStyle='white';
+  ctx.fillStyle=studio.light==='Night'?'#361634':studio.light==='Sunset'?'#ffcd98':'#fffaf5';
   ctx.fillRect(80,174,1040,830);
   // Copy immediately after drawing; no permanent WebGL drawing buffer needed.
   render();
@@ -36,7 +36,9 @@ export async function savePostcard(scene:HTMLCanvasElement, render:()=>void) {
   ctx.font='750 66px "Archivo Variable", sans-serif';
   ctx.fillText(studio.booth+' / '+studio.character,88,1144);
   ctx.font='500 32px "Space Grotesk Variable", sans-serif';
-  ctx.fillText(studio.decor+'   ·   '+studio.color.toUpperCase()+(souvenir?'   ·   '+souvenir.name+' bag':''),88,1208);
+  const details = [studio.decor, studio.light, studio.color.toUpperCase()];
+  if(souvenir) details.push(souvenir.name+' bag');
+  ctx.fillText(details.join('   ·   '),88,1208,905);
   ctx.fillStyle=souvenir?.color ?? studio.color;
   ctx.fillRect(1020,1100,88,108);
   ctx.fillStyle='#633b50';

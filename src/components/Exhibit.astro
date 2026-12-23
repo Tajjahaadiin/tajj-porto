@@ -1,104 +1,178 @@
-<section id="space" aria-labelledby="space-title">
+---
+import Chapter from './Chapter.astro';
+---
+<section class="room" id="space" aria-labelledby="space-title">
   <header>
-    <small>02 &nbsp; / &nbsp; Interactive 3D</small>
-    <h2 id="space-title">Walk <em>in.</em></h2>
+    <Chapter number="02" label="Interactive 3D" />
+    <h2 class="room-title" id="space-title"><span class="word">Walk</span> <em class="word">in.</em></h2>
     <p>I connected a Unity exhibition to the browser with JavaScript. Try this new Three.js demo.</p>
     <p class="sr-only" id="walk-help">Focus the scene and hold WASD or the arrow keys, or use the direction buttons below.</p>
     <p role="status">Explore the sample collection.</p>
-    <button class="browse" hidden>View products →</button>
-    <a href="#lab" data-direct class="custom">Customize booth ↓</a>
+    <div class="visit">
+      <button class="browse" hidden>View products →</button>
+      <a href="#lab" data-direct class="custom">Customize booth ↓</a>
+    </div>
     <details><summary>How it works</summary>Entering the yellow ring opens the catalogue once. Close it, step outside and return to open it again. You can also browse directly.</details>
     <dialog aria-labelledby="collection">
-      <small>Booth 01 / Demo catalogue</small>
-      <h3 id="collection">Studio tumblers</h3>
-      <ul>
-        {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li data-price={85000+i*5000}>
-          <i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>
-          <div>{name}<span>350 ml</span><strong>Rp{85+i*5}.000</strong></div>
-          <button data-minus aria-label={'Remove one '+name} hidden>−</button>
-          <output hidden>0</output>
-          <button data-plus aria-label={'Add '+name+' to cart'}>Add</button>
-        </li>)}
-      </ul>
-      <label>Booth color <select aria-label="Product color">{['Citrus','Cloud','Ocean','Honey'].map(name=><option>{name}</option>)}</select></label>
-      <a href="#lab" data-direct class="apply">Use color in Studio →</a>
-      <div class="cart" aria-live="polite">Cart empty</div>
-      <div class="checkout" hidden>
-        <p>No payment or delivery. Your bag matches the first item listed in your cart.</p>
-        <button data-finish>Finish demo order</button>
+      <form method="dialog">
+        <div><small>Booth 01 / Demo catalogue</small><h3 id="collection">Studio tumblers</h3></div>
+        <button aria-label="Close catalogue" autofocus>×</button>
+      </form>
+      <div class="catalogue">
+        <ul>
+          {['Citrus','Cloud','Ocean','Honey'].map((name,i)=><li data-price={85000+i*5000}>
+            <i aria-hidden="true" style={'--tone:'+['#fd7616','#dddde2','#165697','#ffb70c'][i]}></i>
+            <div>{name}<span>350 ml</span><strong>Rp{85+i*5}.000</strong></div>
+            <button data-minus aria-label={'Remove one '+name} hidden>−</button>
+            <output hidden>0</output>
+            <button data-plus aria-label={'Add '+name+' to cart'}>Add</button>
+          </li>)}
+        </ul>
+        <div class="sample">
+          <label>Booth color <select aria-label="Product color">{['Citrus','Cloud','Ocean','Honey'].map(name=><option>{name}</option>)}</select></label>
+          <a href="#lab" data-direct class="apply">Use color in Studio →</a>
+        </div>
+        <div class="cart" aria-live="polite">Cart empty</div>
+        <div class="checkout" hidden>
+          <p>No payment or delivery. Your bag matches the first item listed in your cart.</p>
+          <button data-finish>Finish demo order</button>
+        </div>
+        <div class="receipt" hidden>
+          <p aria-live="polite"></p>
+          <a class="apply" data-print-link data-direct href="#lab">Make a postcard →</a>
+          <button data-remove-bag>Remove bag</button>
+        </div>
+        <button class="clear" hidden>Empty cart</button>
       </div>
-      <div class="receipt" hidden>
-        <p aria-live="polite"></p>
-        <a class="apply" data-print-link data-direct href="#lab">Make a postcard →</a>
-        <button data-remove-bag>Remove bag</button>
-      </div>
-      <button class="clear" hidden>Empty cart</button>
-      <form method="dialog"><button>Close</button></form>
     </dialog>
   </header>
-  <div class="stage" hidden>
-    <div class="focus-note" aria-hidden="true"><span>Focus to use WASD · or use the buttons below</span><strong>Focused · WASD / arrow keys</strong></div>
-    <canvas tabindex="0" aria-label="Walk to the yellow booth marker" aria-describedby="walk-help"></canvas>
-    <div class="pad">
-      {['Left','Forward','Back','Right'].map((label,i) => <button aria-label={label} data-move={['a','w','s','d'][i]}>{['←','↑','↓','→'][i]}</button>)}
-      <button class="reset">Reset</button>
+  <div class="device">
+    <img class="preview" src="/studio/expo.webp" width="900" height="620" loading="lazy" alt="A miniature exhibition booth with tumblers and a visitor in a yellow cap." />
+    <div class="stage" hidden>
+      <div class="stage-bar" aria-hidden="true">
+        <div class="focus-note"><span>Focus to use WASD or arrows</span><strong>Focused · WASD / arrow keys</strong><b>Touch controls</b></div>
+      </div>
+      <canvas tabindex="0" aria-label="Walk to the yellow booth marker" aria-describedby="walk-help"></canvas>
+      <div class="pad">
+        <div class="keyset">
+          {['Left','Forward','Back','Right'].map((label,i) => <button aria-label={label} data-move={['a','w','s','d'][i]}>{['←','↑','↓','→'][i]}</button>)}
+        </div>
+        <button class="reset" aria-label="Reset position">↺<span> Reset</span></button>
+      </div>
     </div>
+    <img class="ornament keycap" src="/studio/enter.webp" width="260" height="191" loading="lazy" alt="" />
   </div>
 </section>
 <style>
-  section {background:white;color:#311d38;display:grid;align-items:center;grid-template-columns:38% 62%;padding:clamp(4rem,9vw,9rem) 6vw;min-height:90svh}
-  header {max-width:32rem}
-  h2 {font:760 clamp(4rem,8vw,9rem)/.95 'Archivo Variable',sans-serif;letter-spacing:-.075em;margin:1.6rem 0}
-  em {font-style:normal;color:#bd391a}
-  small {font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
-  .hint {margin-top:1.5rem;font-size:1rem}
-  [role=status] {color:#9f1758;font-weight:700;margin-top:1rem;min-height:3em}
-  .stage {min-width:0}
-  details {font-size:1rem;margin-block:.5rem}
-  summary {cursor:pointer;font-weight:700;line-height:44px}
-  canvas {display:block;width:100%;height:clamp(340px,41vw,620px);cursor:pointer;border-radius:16px}
-  .focus-note {text-align:center;font-size:.95rem;font-weight:700;color:#923510;margin-bottom:.9rem}
-  .focus-note strong,.stage:has(canvas:focus) .focus-note span {display:none}
-  .stage:has(canvas:focus) strong {display:inline;color:#176451}
-  canvas {outline:2px dashed #df742f;outline-offset:3px}
-  canvas:focus {outline:3px solid #176451;box-shadow:0 0 0 9px #17645118}
-  .pad {display:flex;gap:6px;justify-content:center;margin:1rem 0}
-  button {background:#f5eef4;border-radius:14px;min-width:44px;height:46px;font-weight:700;touch-action:none;user-select:none}
-  button:is(:active,:hover) {background:#ffb269}
-  dialog {margin:auto;width:min(94vw,440px);padding:clamp(12px,4vw,24px);border-radius:22px;color:#103665;background:white}
-  dialog::backdrop {background:#10233b88;backdrop-filter:blur(5px)}
-  h3 {font:750 2rem 'Archivo Variable',sans-serif;letter-spacing:-.05em;margin:8px 0 16px}
-  li {display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid #d6e1ee}
-  li div {margin:0 auto 0 4px;font-size:1rem}
-  li span {display:block;font-size:.75rem}
-  li strong {font-size:.9rem}
-  .custom,.apply {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-size:1rem;margin:0 .5rem}
-  dialog select {padding:8px;background:#edf2f7;border-radius:8px;min-height:44px}
+  section {
+    --accent:#b42e44; --focus:#be1651; color:var(--plum); background:#ffe6d3;
+    display:grid; align-items:center; grid-template-columns:minmax(0, .85fr) minmax(0,1.35fr);
+    gap:4vw; padding:clamp(4.5rem,7.25vw,8.5rem) var(--gutter);
+  }
+  section::before {
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(#bb5a4369 .9px, transparent 1.1px) 0 0 / 15px 15px;
+    mask-image:linear-gradient(105deg, transparent 33%, #000 85%);
+  }
+  header {max-width:30rem}
+  .room-title {font-size:clamp(4rem,8.5vw,8rem);letter-spacing:-.07em}
+  header p:not(.chapter) {max-width:36ch}
+  [role=status] {display:flex;align-items:center;gap:.55rem;font-weight:650;margin:1.45rem 0 1rem;font-size:1rem;color:#8b2040}
+  [role=status]::before {content:'';flex:none;width:10px;height:15px;clip-path:polygon(0 0,100% 0,50% 100%);background:currentColor}
+  .visit {display:flex;align-items:center;gap:.5rem 1.25rem;flex-wrap:wrap}
+  .custom,.apply {text-decoration:underline;text-underline-offset:.22em;font-size:.95rem;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+  .browse {color:var(--ivory);background:var(--plum);font-size:1rem;border-radius:40px;padding:.85rem 1.25rem}
+  .browse:hover {background:#99233d}
+  details {margin-top:.75rem}
+  .device {position:relative;min-width:0}
+  .stage {position:relative;isolation:isolate;padding:0 clamp(12px,1.6vw,25px);border-radius:clamp(24px,3vw,44px);color:var(--ivory);background:linear-gradient(125deg,#462541,#210f2b 77%);box-shadow:0 5px #190f22,0 8px #ff8b54,0 30px 32px -15px #751b3544,inset 0 2px 2px #ffdac034}
+  .stage-bar,.pad,.keyset {display:flex;align-items:center;justify-content:space-between}
+  .stage-bar {gap:.6rem;min-height:52px;padding-inline:.5rem;font-size:.78rem;font-weight:600}
+  .stage-bar::before {content:'';flex:none;width:32px;height:10px;background:repeating-linear-gradient(105deg,transparent 0 3px,#f9c49c 3px 6px)}
+  .focus-note {display:flex;align-items:center;gap:.55rem;line-height:1.2}
+  .focus-note::before {content:'';width:7px;height:7px;flex:none;border-radius:50%;background:#ffb161;box-shadow:0 0 8px #ff7a3677}
+  .focus-note b,.focus-note strong,.stage:has(canvas:focus) .focus-note span {display:none}
+  .stage:has(canvas:focus) .focus-note::before {background:#9ef0be;box-shadow:0 0 8px #54ffab77}
+  .stage:has(canvas:focus) .focus-note strong {display:inline;color:#b8f8cd}
+  canvas {display:block;width:100%;height:clamp(355px,min(36vw,59svh),540px);cursor:pointer;border-radius:16px;outline:1px dashed #ffbf8d;outline-offset:4px}
+  canvas:focus {outline:3px solid #88ecb1;box-shadow:0 0 14px #37bf8166}
+  .pad {padding:1rem .3rem;gap:8px;flex-wrap:wrap}
+  .keyset {gap:7px}
+  .pad button {min-width:44px;height:44px;font-size:1.15rem;line-height:1;user-select:none;font-weight:700;background:#ffe7be;color:var(--plum);border-radius:12px;box-shadow:0 3px #c3876d;transition:translate var(--transition,0s)}
+  .pad button[data-move] {touch-action:none}
+  .pad .reset {background:#4d314f;color:var(--ivory);box-shadow:none;font-size:.92rem;padding:0 .85rem}
+  .pad button:is(:hover,:active,[data-pressed]) {background:#ff9977;color:var(--plum);translate:0 2px}
+  .pad button:focus-visible {outline-color:#ffcc96}
+  .keycap {position:absolute;width:clamp(70px,8.6vw,125px);top:-2.2rem;left:-2.6rem;rotate:7deg;filter:drop-shadow(0 12px 9px #5e163234);pointer-events:none;transition:transform var(--transition,0s)}
+  .device:has(canvas:focus) .keycap {transform:translateY(6px) rotate(-12deg)}
+  .preview {width:100%;border-radius:26px}
+  dialog {margin:auto;width:min(94vw,455px);max-height:90dvh;padding:clamp(14px,4vw,26px);border-radius:24px;color:var(--plum);background:#fffbf3;overscroll-behavior:contain;scrollbar-width:thin}
+  dialog::backdrop {background:#240d2bbc;backdrop-filter:blur(6px)}
+  dialog[open] {display:flex;flex-direction:column;animation:var(--accent-arrival,none)}
+  dialog form {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  dialog form button {width:44px;flex:none;margin:0;line-height:1;padding:0;font-size:1.6rem;border-radius:50%}
+  .catalogue {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px;margin:0 -6px -6px}
+  .catalogue :is(button,a) {scroll-margin-block:8px}
+  dialog small {color:var(--accent);text-transform:uppercase;font:700 .75rem var(--body);letter-spacing:.12em}
+  h3 {font:750 clamp(1.6rem,6vw,2.3rem) var(--display);letter-spacing:-.05em;margin:8px 0 16px}
+  li {display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+  li div {margin:0 auto 0 .4rem;font-size:1rem}
+  li span {font-size:.8rem;display:inline-block;margin-left:.45rem;color:#796174}
+  li strong {font-size:.9rem;display:block}
+  li i {position:relative;width:26px;height:38px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002,#fff2 24%,transparent,#0002),var(--tone);border-top:5px solid #301a37;rotate:-7deg;box-shadow:0 4px 4px #340c241c}
+  li i::after {content:'';position:absolute;inset:45% 0 auto;height:3px;background:#fff8}
+  dialog select {padding:8px;background:#f4e4d5;border-radius:8px;min-height:44px}
+  .sample {display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;padding:9px 0;font-size:.9rem}
+  .sample label {display:flex;align-items:center;gap:6px}
   .receipt,.checkout {font-size:.9rem;margin-bottom:12px}
   .receipt {background:#fff2da;padding:12px;border-radius:12px}
-  .cart {padding:14px 0;border-top:2px solid #103665;font-weight:700;font-size:1rem}
-  dialog li button,dialog .clear {width:auto;margin:0;padding:0 8px;font-size:1rem;background:#e7eef6;color:#103665}
-  dialog li button:hover,dialog .clear:hover {background:#ffc26f}
-  dialog button {touch-action:manipulation}
-  li i {width:26px;height:38px;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002,transparent,#0002),var(--tone);border-top:5px solid #102e51}
-  dialog button,.browse {background:#103665;color:white;padding:0 18px;margin-top:1rem}
-  dialog button {width:100%}
-  .reset {background:none;font-size:1rem;padding:0 .6rem;touch-action:manipulation}
-  @media(max-width:800px){
-    section {grid-template-columns:100%;padding:2rem 5vw 5rem;align-content:start}
-    h2 {font-size:clamp(3rem,12vw,4rem);margin:.6rem 0}
-    header {font-size:1rem}
-    [role=status] {min-height:0;margin-top:.4rem}
-    .browse {margin-top:.6rem}
-    details {display:inline-block;vertical-align:middle;margin:.6rem 0 .5rem .5rem}
-    details[open] {display:block;margin-left:0}
-    .stage {margin-top:.75rem}
-    canvas {height:clamp(240px,min(78vw,38svh),400px)}
-    .focus-note {font-size:.85rem}
-    .pad {flex-wrap:wrap}
+  .cart {padding:14px 0;border-top:2px solid var(--plum);font-weight:700;font-size:1rem}
+  dialog button {width:100%;font-weight:700;font-size:1rem;border-radius:12px;min-height:46px;background:var(--plum);color:white;padding:0 18px;margin-top:.8rem}
+  dialog li button,dialog .clear {width:auto;min-width:44px;margin:0;padding:0 8px;background:#f2e3d8;color:var(--plum)}
+  dialog button:hover {background:#ffc26f;color:var(--plum)}
+  dialog [data-finish] {background:#9c204b;color:white}
+  @media(max-width:900px){
+    section {grid-template-columns:100%;padding-block:2.5rem 4rem;gap:1.15rem}
+    section::before {mask-image:linear-gradient(0deg,black,transparent 65%)}
+    header {max-width:100%;font-size:1rem}
+    header p:not(.chapter) {max-width:52ch}
+    .room-title {font-size:clamp(3.6rem,12vw,5.5rem);margin:.8rem 0}
+    [role=status] {font-size:.92rem;margin:.7rem 0 .4rem}
+    .visit {gap:.25rem .8rem}
+    .visit,details {margin-left:max(0px,var(--menu-edge) - var(--gutter))}
+    .browse,.custom {font-size:.94rem}
+    .browse {min-height:44px;padding:.7rem 1.1rem}
+    details {margin-top:.25rem}
+    .keycap {left:auto;right:3%;top:-3.6rem;width:70px;rotate:14deg}
+    canvas {height:clamp(235px,min(76vw,36svh),400px);border-radius:12px}
+    .stage-bar {min-height:42px;font-size:.74rem;gap:.3rem}
+    .stage-bar::before {width:22px}
+    .pad {padding:.7rem 0 .95rem max(0px,var(--menu-edge) - var(--gutter) - 12px)}
+    .keyset {gap:4px}
+    .pad .reset {padding:0 .5rem}
+    .device {width:min(100%,700px);margin-inline:auto}
   }
-  @media(pointer:coarse){.focus-note {display:none}}
-  :global(html.reading) .stage,:global(html.reading) .hint {display:none}
+  @media(pointer:coarse) {
+    .focus-note b {display:inline}
+    .focus-note span,.stage:has(canvas:focus) .focus-note strong {display:none}
+  }
+  @media(max-width:365px) {
+    .pad {gap:4px}
+    .keyset {gap:2px}
+    .reset span {display:none}
+    dialog small {font-size:.65rem;letter-spacing:.06em}
+    h3 {font-size:1.32rem}
+  }
+  @media(max-width:400px) {
+    li span {display:block;margin:0}
+    .pad .reset {padding:0 .35rem;font-size:.84rem}
+    .visit {gap:.2rem .7rem}
+    .custom,.browse {font-size:.86rem}
+    .browse {padding-inline:.85rem}
+  }
+  :global(html.reading) .device {display:none}
+  :global(html.reading) section {display:block}
+  :global(html.reading) header {max-width:42rem}
 </style>
 <script>
   import {customize,studioEvents,carry} from '../studio';
@@ -172,6 +246,17 @@
   const directions = new Map([['w',[0,-1]],['s',[0,1]],['a',[-1,0]],['d',[1,0]],
     ['arrowup',[0,-1]],['arrowdown',[0,1]],['arrowleft',[-1,0]],['arrowright',[1,0]]]);
   const held = new Set<string>();
+  const keys = stage.querySelectorAll<HTMLButtonElement>('[data-move]');
+  function showKeys() {
+    for (const button of keys) {
+      const vector = directions.get(button.dataset.move!)!;
+      const pressed = [...held].some(key => {
+        const [x,z] = directions.get(key)!;
+        return x === vector[0] && z === vector[1];
+      });
+      button.toggleAttribute('data-pressed', pressed);
+    }
+  }
   let x=0, z=4, yaw=0, phase=0, frame=0, last=0;
   let draw: ReturnType<typeof import('../booth').createBooth> | undefined;
   let visible=false, idle=0;
@@ -206,6 +291,7 @@
     goal=undefined;
     cancelAnimationFrame(frame);
     held.clear();
+    showKeys();
     frame=last=0;
     paint();
   }
@@ -247,10 +333,11 @@
     goal=undefined;
     if(held.has(key)) return;
     held.add(key);
+    showKeys();
     if(reduced.matches) { move(.25); stop(); return; }
     if(!frame) { last=performance.now(); move(.04); if(held.size) frame=requestAnimationFrame(tick); }
   }
-  function release(key:string) { held.delete(key); if(!held.size) stop(); }
+  function release(key:string) { held.delete(key); if(!held.size) stop(); else showKeys(); }
   let down:PointerEvent|undefined;
   canvas.onpointerdown=e=>{down=e; canvas.focus({preventScroll:true});};
   canvas.onpointercancel=()=>{down=undefined;};
@@ -275,7 +362,7 @@
   };
   canvas.onkeyup = e => {if(held.has(e.key.toLowerCase())) release(e.key.toLowerCase());};
   canvas.onblur=stop;
-  for(const button of stage.querySelectorAll<HTMLButtonElement>('[data-move]')) {
+  for(const button of keys) {
     const key=button.dataset.move!;
     button.onpointerdown=e=>{button.setPointerCapture(e.pointerId); start(key);};
     button.onlostpointercapture=()=>release(key);
@@ -286,6 +373,7 @@
   document.addEventListener('visibilitychange',stop);
   function show(enabled:boolean) {
     stage.hidden=!enabled;
+    section.querySelector<HTMLImageElement>('.preview')!.hidden=enabled;
     if(!enabled) status.textContent=fallback;
     stop();
   }

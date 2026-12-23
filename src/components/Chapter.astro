@@ -1,0 +1,24 @@
+---
+import '../styles/rooms.css';
+interface Props { number: string; label: string; }
+const { number, label } = Astro.props;
+---
+<p class="chapter">
+  <span>{number}</span>
+  <svg viewBox="0 0 38 14" width="38" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path d="M0 10h10c5 0 5-6 10-6h17"/>
+    <path d="m32 1 5 3-5 3" stroke-linejoin="round"/>
+  </svg>
+  {label}
+</p>
+<script>
+  // Animate the first glimpse, never hide content while waiting for JavaScript.
+  const entrances = new IntersectionObserver((entries, observer) => {
+    for (const {isIntersecting, target} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('arrived');
+      observer.unobserve(target);
+    }
+  });
+  for (const heading of document.querySelectorAll('.room .room-title')) entrances.observe(heading);
+</script>

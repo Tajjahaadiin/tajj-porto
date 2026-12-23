@@ -1,26 +1,40 @@
 ---
+import Chapter from './Chapter.astro';
 const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
 ---
-<section id="web" aria-labelledby="web-title">
+<section class="room" id="web" aria-labelledby="web-title">
   <header>
     <div class="scene" aria-hidden="true">
       {[0,1,2].map(i => <img class="office" alt="" loading="lazy" decoding="async" width="1440" height="752" src={`/office-${i}.webp`} />)}
     </div>
     <div class="lead">
-      <small>01 &nbsp; / &nbsp; Full-stack development</small>
-      <h2 id="web-title">Web<br/><em>systems.</em></h2>
-      <p>I built multi-step approval workflows for HR teams and automated personnel reporting. Follow a request through two rounds of review.</p>
+      <Chapter number="01" label="Full-stack development" />
+      <h2 class="room-title" id="web-title"><span class="word">Web</span>
+        <img class="ornament burst" src="/studio/spark.webp" width="238" height="240" loading="lazy" alt="" />
+        <br/><em class="word">systems.</em></h2>
+      <p class="intro-copy">I built approval workflows and automated HR reports. Try changing the length of a leave request, then follow it through two reviews.</p>
     </div>
   </header>
   <article aria-labelledby="sim-title">
-    <div class="bar"><small>Approval desk</small><span>Fictional example</span></div>
+    <div class="bar"><small><svg aria-hidden="true" viewBox="0 0 22 19" width="21" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16V3h7l2 3h9v10Z"/><path d="M2 9h18"/></svg> Approval desk</small><span>Fictional example</span></div>
     <div class="desk">
       <div class="folder">
-        <small>Request / HR-000</small>
+        <small>Request &nbsp; / &nbsp; HR-000</small>
+        <svg class="clip ornament" aria-hidden="true" viewBox="0 0 44 100" width="36" height="76" fill="none" stroke-linecap="round">
+          <path id="clip-shape" d="M7 36V22a15 15 0 0 1 30 0v49a12 12 0 0 1-24 0V40a8 8 0 0 1 16 0v26" stroke="#973a30" stroke-width="6"/>
+          <use href="#clip-shape" stroke="#ff7844" stroke-width="3" transform="translate(-1 -1)"/>
+        </svg>
         <h3 id="sim-title">Annual leave</h3>
-        <div class="person"><span aria-hidden="true">JV</span> Jordan Vale</div>
+        <div class="person">
+          <span aria-hidden="true">JV</span> Jordan Vale
+          <strong class="stamp" aria-hidden="true" hidden></strong>
+        </div>
+        <div class="duration">
+          <label for="days">Requested</label>
+          <output for="days" data-requested>3 days</output>
+          <input hidden id="days" type="range" min="1" max="10" value="3" />
+        </div>
         <dl>
-          <div><dt>Requested</dt><dd><span data-requested>3</span> days</dd></div>
           <div><dt>Opening balance</dt><dd><span data-opening>8</span> days</dd></div>
           <div><dt>Remaining</dt><dd data-remaining>8 days</dd></div>
         </dl>
@@ -33,73 +47,93 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
           <h4 data-status-text tabindex="-1">People Ops review</h4>
           <p data-help>Check team cover and leave balance. Approval sends the request to Finance for a payroll check.</p>
         </div>
-        <div class="actions" hidden>
+        <div class="actions" role="group" aria-label="Review request" hidden>
           <button data-approve>Approve →</button><button data-reject>Reject</button><button data-reset>↺ Reset</button>
         </div>
         <noscript>Finance approval completes the record. Rejection at either step closes the request.</noscript>
       </div>
     </div>
-    <div class="history"><small>Activity</small><ol data-trail><li>Jordan submitted the request</li></ol></div>
-    <details><summary>How it works</summary>In this demo, People Ops checks the request. Only final approval by Finance deducts leave. Rejecting at either step leaves the balance unchanged.</details>
+    <div class="history">
+      <ol data-trail aria-label="Activity"><li>Request submitted</li></ol>
+      <details><summary>How it works</summary>In this demo, the request must fit the available balance. Only Finance’s final approval deducts leave. A rejection leaves the balance unchanged.</details>
+    </div>
   </article>
 </section>
 <style>
-  section { --ink:#291b35; --paper:#fff9ed; color:var(--ink); background:#f6efe0; padding-bottom:clamp(4rem,9vw,9rem); }
-  header {position:relative;isolation:isolate;min-height:clamp(520px,48vw,760px);display:grid;align-items:center}
+  section {--paper:#fffcf5; --focus:#a12052; color:var(--plum); background:#f6efe0; padding-bottom:clamp(4rem,7vw,7rem)}
+  header {position:relative;isolation:isolate;display:grid;align-items:center}
   .scene,.scene::after {position:absolute;inset:0;overflow:hidden;z-index:-1}
   .office {position:absolute;inset:-14% -8%;width:116%;height:128%;max-width:none;object-fit:cover;object-position:62% 50%}
-  .scene::after {content:'';z-index:0;background:linear-gradient(0deg,#f6efe0,transparent 22%),linear-gradient(90deg,#f6efe0 3%,#f6efe0ed 31%,#f6efe0bf 43%,transparent 68%)}
-  .lead,article {width:min(88%,1160px);margin-inline:auto}
-  .lead {padding:4rem 0 7rem}
-  small {text-transform:uppercase;letter-spacing:.105em;font:700 .78rem 'Space Grotesk Variable',sans-serif;letter-spacing:.1em}
-  h2,h3,h4 {font-family:'Archivo Variable',sans-serif;letter-spacing:-.055em;line-height:1.03;font-weight:760}
-  h2 {font-size:clamp(4rem,9.6vw,9rem);line-height:.86;margin:1.6rem 0;letter-spacing:-.08em}
-  em {color:#ac381f;font-style:normal}
-  .lead p {max-width:min(38vw,28rem);font-size:clamp(1rem,1.45vw,1.2rem)}
-  article {position:relative;margin-top:-4rem;background:var(--paper);border-radius:24px;box-shadow:0 22px 60px #5a281819,0 3px 0 #cfbfa9;overflow:hidden}
-  .bar,.history,.person,.actions,dl,.history ol {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-  .bar {background:var(--ink);color:#fff6dc;justify-content:space-between;padding:1rem 4%;font-size:.88rem}
-  .bar small {color:#ffc684}
-  .desk {display:grid;grid-template-columns:36% 1fr;gap:5%;padding:4%}
-  .folder {background:#ffd694;position:relative;margin-top:1rem;padding:clamp(20px,2.2vw,36px);border-radius:0 16px 16px 16px;box-shadow:0 4px #e7ad67;align-self:start}
-  .folder::before {content:'';position:absolute;bottom:99%;left:0;width:44%;height:1rem;background:#ffd694;clip-path:polygon(0 0,85% 0,100% 100%,0 100%);border-top-left-radius:12px}
-  h3,h4 {font-size:clamp(1.7rem,3vw,2.8rem);margin:.6rem 0}
-  .person {margin:1.6rem 0;font-weight:650}
-  .person span {display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:#97391e;color:white;font-size:.9rem}
-  dl {border-top:1px solid #291b3540;padding-top:1rem;justify-content:space-between}
-  dt,.history {font-size:.94rem} dd {font-weight:700;font-size:1.3rem}
-  .route {display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:2rem}
+  .scene::after {content:'';z-index:0;background:linear-gradient(0deg,#f6efe0,transparent 28%),linear-gradient(90deg,#f6efe0 4%,#f6efe0f5 27%,#f6efe0cb 41%,transparent 69%)}
+  .lead {padding:clamp(4rem,7vw,7rem) var(--gutter) 9rem}
+  .burst {display:inline-block;width:.73em;vertical-align:top;rotate:-15deg;filter:drop-shadow(0 .06em .06em #a92f1628)}
+  .lead:hover .burst {rotate:25deg}
+  .intro-copy {max-width:min(39vw,27rem)}
+  article {position:relative;width:min(88%,1240px);margin:-5rem auto 0;background:var(--paper);border-radius:26px;box-shadow:0 20px 50px #742c1612,0 3px 0 #64351624;overflow:hidden}
+  .bar,.history,.person,.actions,dl,.history ol,.bar small {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .bar,.history {padding:1rem 4%;justify-content:space-between;font-size:.9rem}
+  .bar {background:var(--plum);color:#ffebcc}
+  small {font-weight:700;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+  .bar small {color:#ffbd84;gap:.65rem}
+  .desk {display:grid;grid-template-columns:minmax(280px,37%) 1fr;gap:6%;padding:3.75% 4%;align-items:center}
+  .folder {background:linear-gradient(125deg,#ffe4ab,#ffcb80);position:relative;margin-top:1rem;padding:clamp(20px,2.2vw,34px);border-radius:0 16px 16px 16px;box-shadow:0 4px #edaa5a,0 10px 20px #cc722015}
+  .folder::before {content:'';position:absolute;bottom:calc(100% - 1px);left:0;width:44%;height:1.1rem;background:#ffe3a9;clip-path:polygon(0 0,85% 0,100% 100%,0 100%);border-top-left-radius:12px}
+  .clip {position:absolute;right:7%;top:-8%;rotate:9deg;filter:drop-shadow(2px 3px 2px #6a180f42)}
+  h3,h4 {font:750 clamp(1.7rem,3vw,2.75rem)/1.06 var(--display);letter-spacing:-.055em;margin:.6rem 0}
+  .person {margin:1rem 0;font-weight:650;gap:.7rem}
+  .person span {display:grid;place-items:center;border-radius:50%;width:38px;height:38px;background:#963923;color:white;font-size:.85rem}
+  .duration {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.25rem;border-top:1px solid var(--line);padding-top:.65rem}
+  input {grid-column:1/-1;width:100%;height:34px;cursor:ew-resize;accent-color:#a32544;touch-action:pan-y}
+  input:disabled {cursor:default;opacity:.65}
+  dl {padding-top:.2rem;justify-content:space-between;gap:.5rem}
+  dt,label {font-size:.9rem} dd,output {font-weight:700;font-size:1.16rem}
+  .stamp {margin-left:auto;rotate:-9deg;border:3px double;border-radius:6px;padding:.15rem .55rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(.78rem,1.25vw,1rem);color:#1b5a44;animation:var(--stamp,none)}
+  .stamp.rejected {color:#92273a}
+  .route {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1.85rem}
   .route li {display:grid;justify-items:center;position:relative;gap:.5rem;font-size:clamp(.75rem,1.1vw,.95rem);text-align:center}
-  .route li:not(:last-child)::before {content:'';position:absolute;left:50%;top:18px;width:100%;height:2px;background:#dcd4c7}
-  b {position:relative;display:grid;place-items:center;border:1px solid #aea198;background:var(--paper);border-radius:50%;width:38px;height:38px}
-  [data-state=current] b {background:var(--ink);color:white;outline:3px solid #ffb467;outline-offset:2px}
+  .route li:not(:last-child)::before {content:'';position:absolute;left:50%;top:18px;width:100%;height:2px;background:#e4d9cd}
+  .route li[data-state=done]::before {background:#318372}
+  b {position:relative;display:grid;place-items:center;border:1px solid #bba999;background:var(--paper);border-radius:50%;width:38px;height:38px}
+  [data-state=current] b {background:var(--plum);color:white;outline:3px solid #ffab5c;outline-offset:2px}
   [data-state=done] b {background:#176451;color:white}
   [data-state=failed] b {background:#ac381f;color:white}
-  details {padding:0 5% 1rem;font-size:1rem}
-  summary {cursor:pointer;line-height:44px;font-weight:700}
-  .review p {color:#564858;font-size:1rem;max-width:54ch}
+  .review p {color:#564858;font-size:1rem;max-width:52ch}
   .actions {margin-top:1.5rem;gap:.6rem}
-  button {padding:.65rem 1.15rem;min-height:44px;background:#f3e5d6;border-radius:12px;font-size:1rem;font-weight:650}
+  button {padding:.65rem 1.15rem;min-height:46px;background:#f3e5d6;border-radius:12px;font-size:1rem;font-weight:650}
   [data-approve] {background:#176451;color:white}
   [data-reject] {color:#8f301d}
   [data-reset] {background:none;margin-left:auto}
-  button:hover {background:var(--ink);color:white}
-  button:focus-visible {outline-color:var(--ink)}
-  .history {padding:1.3rem 4%;border-top:1px solid #e5d6c4}
-  .history ol {gap:.4rem 1rem}
-  .history li::before {content:'→ ';color:#a43521}
+  button:enabled:hover {background:var(--plum);color:white}
+  button:disabled {background:#e8daca;color:#6e5350;cursor:not-allowed}
+  .history {border-top:1px solid var(--line);padding-block:.65rem;gap:.2rem 1rem}
+  .history ol {gap:.25rem 1rem}
+  .history :global(li)::before {content:'→ ';color:#a43521}
+  .history details[open] {margin-bottom:1rem}
   @media(max-width:800px){
-    .scene {height:clamp(240px,55vw,380px)}
-    .scene::after {background:linear-gradient(transparent 40%,#f6efe0 98%)}
-    .lead {padding:clamp(200px,46vw,310px) 0 6rem}
-    .lead p {max-width:38ch}
-    .desk {grid-template-columns:100%;gap:2rem;padding:6%}
-    .bar,.history {padding:1rem 6%;gap:.5rem}
-    article {width:92%}
+    .scene {height:clamp(224px,54vw,380px)}
+    .scene::after {background:linear-gradient(transparent 42%,#f6efe0 97%)}
+    .lead {padding-block:clamp(180px,45vw,300px) 7rem}
+    .intro-copy {max-width:38ch}
+    .desk {grid-template-columns:100%;gap:2rem;padding:7% 5%}
+    .bar,.history {padding-inline:5%;gap:.35rem;font-size:.81rem}
+    .bar small {font-size:.68rem;letter-spacing:.065em;gap:.35rem}
+    article {width:92%;border-radius:18px}
     .route {margin-bottom:1.3rem}
-    button {padding:.5rem .8rem}
+    .person {font-size:.92rem;gap:.35rem}
+    .stamp {font-size:.69rem;padding:.1rem .25rem}
+    .actions {gap:.3rem}
+    .actions {margin-left:max(0px,var(--menu-edge) - 8vw)}
+    .duration,dl {padding-left:max(0px,var(--menu-edge) - 8vw - 20px)}
+    .history details {margin-left:auto}
+    button {padding:.5rem .7rem;font-size:.92rem}
+    input {height:44px}
+  }
+  @media(max-width:360px){
+    .actions button {padding-inline:.45rem;font-size:.86rem}
+    dt {font-size:.82rem}
   }
   @media(prefers-reduced-motion:no-preference){
+    .burst {transition:rotate var(--transition,0s)}
     :global(html:not(.reading) body:not(:has(.cover.paused))) .office {translate:calc(var(--dx,0px)*var(--depth)) calc(var(--dy,0px)*var(--depth));transition:translate .15s ease-out}
     .office:nth-child(1){--depth:1}
     .office:nth-child(2){--depth:.25}
@@ -144,16 +178,31 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   const reviewers = ['People Ops','Finance'];
   const instructions = [section.querySelector('[data-help]')!.textContent!, 'Check the payroll period. Approve to record the leave or reject to close the request.'];
   const opening = Number(section.querySelector('[data-opening]')!.textContent);
-  const requested = Number(section.querySelector('[data-requested]')!.textContent);
+  const days = section.querySelector<HTMLInputElement>('#days')!;
+  const duration = section.querySelector<HTMLOutputElement>('[data-requested]')!;
+  const stamp = section.querySelector<HTMLElement>('.stamp')!;
+  days.hidden = false;
+  days.oninput = () => render();
   const balance = section.querySelector('[data-remaining]')!;
   let index = 0;
   function render(rejected = false) {
     const finished = rejected || index === reviewers.length;
+    const requested = days.valueAsNumber;
+    duration.value = requested + (requested === 1 ? ' day' : ' days');
+    days.setAttribute('aria-valuetext',duration.value);
+    days.disabled = finished || index !== 0;
+    approve.disabled = requested > opening;
+    stamp.hidden = !finished;
+    stamp.classList.toggle('rejected',rejected);
+    stamp.textContent = rejected ? 'Rejected' : 'Approved';
     const remaining = finished && !rejected ? opening - requested : opening;
-    balance.textContent = remaining + ' days';
+    balance.textContent = remaining + (remaining === 1 ? ' day' : ' days');
     approve.hidden = reject.hidden = finished;
     status.textContent = rejected ? 'Rejected by ' + reviewers[index] : finished ? 'Approved · Leave recorded' : reviewers[index] + ' review';
-    section.querySelector('[data-help]')!.textContent = rejected ? 'Review stopped. No leave was deducted.' : finished ? requested + ' days recorded for HR reporting. ' + remaining + ' days remain.' : instructions[index];
+    section.querySelector('[data-help]')!.textContent = rejected ? 'Review stopped. No leave was deducted.'
+      : finished ? duration.value + ' recorded. Remaining balance: ' + balance.textContent + '.'
+      : approve.disabled ? 'Not enough leave. Reduce the request to ' + opening + ' days or fewer, or reject it.'
+      : instructions[index];
     steps.forEach((step,i) => {
       const current = i === index+1;
       const done = i < index+1 || (!rejected && finished);
@@ -175,6 +224,7 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   reject.onclick = () => decide(false);
   section.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = () => {
     index = 0;
+    days.value = days.defaultValue;
     trail.replaceChildren(trail.firstElementChild!);
     render();
     approve.focus({preventScroll:true});

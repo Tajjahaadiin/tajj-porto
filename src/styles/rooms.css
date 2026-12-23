@@ -1,0 +1,69 @@
+/* Shared type and controls below Home. Each room owns its palette and layout. */
+.room {
+  --plum:#2a132d;
+  --ivory:#fff3dd;
+  --display:'Archivo Variable', sans-serif;
+  --body:'Space Grotesk Variable', sans-serif;
+  --gutter:max(6vw, (100vw - 1240px)/2);
+  --menu-edge:0px;
+  --accent:#b23823;
+  --line:color-mix(in srgb,currentColor 22%,transparent);
+  font:500 clamp(1rem,1.3vw,1.1875rem)/1.5 var(--body);
+  position:relative;
+  isolation:isolate;
+}
+.room .chapter {
+  display:flex; align-items:center; gap:.8em;
+  font:700 .78rem/1.15 var(--body); letter-spacing:.115em; text-transform:uppercase;
+}
+.room .chapter span {color:var(--accent); font-variant-numeric:tabular-nums; letter-spacing:0; font-size:1rem}
+.room .chapter svg {color:var(--accent)}
+.room .room-title {
+  font:790 clamp(4rem,9.25vw,8.75rem)/.91 var(--display);
+  letter-spacing:-.066em; margin:1.6rem 0; text-wrap:balance;
+}
+.room-title em {color:var(--accent);font-style:normal}
+.room-title .word {display:inline-block; transform-origin:0 85%}
+.room-title .word + em.word {margin-left:.046em}
+.room p {text-wrap:pretty}
+.room :is(button,a,summary,label:has(input)) {touch-action:manipulation}
+.room summary {cursor:pointer;min-height:44px;font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:.55rem;width:fit-content}
+.room summary::-webkit-details-marker {display:none}
+.room summary::before {content:'+';display:grid;place-items:center;border:1px solid var(--line);width:1.32rem;height:1.32rem;border-radius:50%;line-height:1}
+.room details[open] summary::before {content:'−'}
+.room details {font-size:1rem;max-width:59ch}
+.room .action-link {display:inline-flex;align-items:center;justify-content:center;gap:1rem;min-height:48px;padding:.8rem 1.4rem;border-radius:99px;font-weight:700;font-size:1rem;background:var(--ivory);color:var(--plum)}
+.room .action-link svg {width:1.1em;height:1.1em;flex-shrink:0}
+.room :is(button,a,summary):focus-visible {outline:3px solid var(--focus,var(--accent));outline-offset:4px}
+.room :is(button,a,summary,input,canvas,label) {scroll-margin-block:90px}
+/* Reserve a touch-sized rail only where the fixed, non-Home menu meets controls. */
+@media (max-width:1120px) {
+  .dock.mini {left:max(4px,env(safe-area-inset-left))}
+  .dock.mini summary {width:48px}
+  .dock.mini span {width:14px;gap:4px}
+  .dock.mini[open] span {gap:5px}
+  .room {--menu-edge:calc(max(4px,env(safe-area-inset-left)) + 54px)}
+}
+@media (max-width:800px) {
+  .room {--gutter:5.5vw}
+  .room .chapter {font-size:.71rem;gap:.6rem}
+  .room .room-title {font-size:clamp(3.45rem,12vw,6rem);margin:1rem 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.reading) body:not(:has(.cover.paused)) .room {
+    --accent-arrival:word-fold .68s cubic-bezier(.2,.8,.18,1) backwards;
+    --stamp:mark-paper .34s cubic-bezier(.24,.76,.29,1.28) backwards;
+    --transition:.2s ease-out;
+  }
+  .room-title.arrived .word {animation:var(--accent-arrival,none)}
+  .room-title.arrived em.word {animation-delay:.095s}
+  @keyframes word-fold {
+    from {opacity:.25;transform:perspective(420px) rotateX(-41deg) translateY(.16em) scaleX(.88);font-variation-settings:'wght' 465}
+    to {font-variation-settings:'wght' 790}
+  }
+  @keyframes mark-paper {from {opacity:0;scale:1.45;rotate:-22deg}}
+  .room .action-link svg {transition:transform var(--transition,0s)}
+  .room .action-link:hover svg {transform:translate(2px,-2px)}
+  .room button:not(:disabled):active {scale:.97}
+}
+html.reading .room .ornament {display:none}
