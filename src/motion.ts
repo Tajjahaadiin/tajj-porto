@@ -4,6 +4,24 @@ const cover = document.querySelector<HTMLElement>('.cover')!;
 const canvas = cover.querySelector('canvas')!;
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
+const destinations = Array.from(dock.querySelectorAll<HTMLAnchorElement>('nav a'), link => ({
+  link, target: document.getElementById(link.hash.slice(1))!
+}));
+let selected: HTMLAnchorElement | undefined;
+function updateDock() {
+  const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const position = bottom ? innerHeight : innerHeight * .35;
+  const active = destinations.filter(({target}) => target.getBoundingClientRect().top <= position).pop() ?? destinations[0];
+  if (selected === active.link) return;
+  selected?.removeAttribute('aria-current');
+  selected = active.link;
+  selected.setAttribute('aria-current','location');
+  dock.classList.toggle('mini', selected.hash !== '#home');
+}
+window.addEventListener('scroll',updateDock,{passive:true});
+window.addEventListener('resize',updateDock);
+new ResizeObserver(updateDock).observe(document.body);
+updateDock();
 const phaseSeconds = 15;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let active: HTMLAnchorElement | undefined;
