@@ -16,17 +16,17 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 <body>
   <div class="cover">
     <canvas aria-hidden="true" hidden></canvas>
-    <header>
-      <strong>TA/A</strong>
-      <nav><a href="#work">Work</a><a href={contact}>LinkedIn ↗</a></nav>
-    </header>
-    <div class="identity">
-      <h1><span>Tajjuddiin Auliya Ahaadiin</span> <span>Software Engineer</span></h1>
-    </div>
-    <div class="colophon">
-      <p>I build <a href="#web">web systems</a> and <a href="#space">interactive 3D</a> experiences.</p>
-      <div class="controls"><button id="motion" hidden>Pause motion</button><button id="remix" hidden>↯ Remix</button></div>
-    </div>
+    <nav class="map" aria-label="Portfolio">
+      <div class="core">
+        <h1>Tajjuddiin Auliya Ahaadiin</h1>
+        <p>Software Engineer</p>
+        <button id="motion" hidden>Pause motion</button>
+      </div>
+      <a href="#web">Web systems</a>
+      <a href="#space">Interactive 3D</a>
+      <a href="#work">Selected Works</a>
+      <a href={contact}>LinkedIn ↗</a>
+    </nav>
   </div>
   <script src="../motion.ts"></script>
   <main>

@@ -1,10 +1,9 @@
 const cover = document.querySelector<HTMLElement>('.cover')!;
 const canvas = document.querySelector('canvas')!;
-const remix = document.querySelector<HTMLButtonElement>('#remix')!;
+
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-remix.hidden = false;
-remix.onclick = () => cover.toggleAttribute('data-remix');
+
 
 async function start() {
   const gl = canvas.getContext('webgl2');
@@ -16,7 +15,7 @@ async function start() {
     if (now - last >= 32) {
       time += Math.min(60, now-last) / 1000;
       last = now;
-      draw(time, cover.hasAttribute('data-remix'));
+      draw(time);
     }
     frame = requestAnimationFrame(render);
   }
