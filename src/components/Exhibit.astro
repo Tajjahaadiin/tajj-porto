@@ -23,6 +23,15 @@
       <label>Booth color <select aria-label="Product color">{['Citrus','Cloud','Ocean','Honey'].map(name=><option>{name}</option>)}</select></label>
       <a href="#lab" data-direct class="apply">Use color in Studio →</a>
       <div class="cart" aria-live="polite">Cart empty</div>
+      <div class="checkout" hidden>
+        <p>No payment or delivery. Your bag matches the first item listed in your cart.</p>
+        <button data-finish>Finish demo order</button>
+      </div>
+      <div class="receipt" hidden>
+        <p aria-live="polite"></p>
+        <a class="apply" data-print-link data-direct href="#lab">Make a postcard →</a>
+        <button data-remove-bag>Remove bag</button>
+      </div>
       <button class="clear" hidden>Empty cart</button>
       <form method="dialog"><button>Close</button></form>
     </dialog>
@@ -65,6 +74,8 @@
   li strong {font-size:.9rem}
   .custom,.apply {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-size:1rem;margin:0 .5rem}
   dialog select {padding:8px;background:#edf2f7;border-radius:8px;min-height:44px}
+  .receipt,.checkout {font-size:.9rem;margin-bottom:12px}
+  .receipt {background:#fff2da;padding:12px;border-radius:12px}
   .cart {padding:14px 0;border-top:2px solid #103665;font-weight:700;font-size:1rem}
   dialog li button,dialog .clear {width:auto;margin:0;padding:0 8px;font-size:1rem;background:#e7eef6;color:#103665}
   dialog li button:hover,dialog .clear:hover {background:#ffc26f}
@@ -90,7 +101,7 @@
   :global(html.reading) .stage,:global(html.reading) .hint {display:none}
 </style>
 <script>
-  import {customize,studioEvents} from '../studio';
+  import {customize,studioEvents,carry} from '../studio';
   studioEvents.addEventListener('change',()=>paint());
   const section = document.querySelector<HTMLElement>('#space')!;
   const stage = section.querySelector<HTMLElement>('.stage')!;
@@ -104,6 +115,8 @@
   const quantities=products.map(()=>0);
   const currency=new Intl.NumberFormat('id-ID');
   const clear=dialog.querySelector<HTMLButtonElement>('.clear')!;
+  const checkout=dialog.querySelector<HTMLElement>('.checkout')!;
+  const receipt=dialog.querySelector<HTMLElement>('.receipt')!;
   function updateCart() {
     let count=0, total=0;
     products.forEach((row,i)=>{
@@ -118,7 +131,7 @@
       minus.hidden=output.hidden=!qty;
       plus.textContent=qty ? '+' : 'Add';
     });
-    clear.hidden=!count;
+    checkout.hidden=clear.hidden=!count;
     dialog.querySelector('.cart')!.textContent=count ? 'Cart ('+count+') · Subtotal Rp'+currency.format(total) : 'Cart empty';
     browse.textContent=count ? 'View cart ('+count+') →' : 'View products →';
   }
@@ -128,7 +141,25 @@
   });
   clear.onclick=()=>{quantities.fill(0);updateCart();dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();};
   const colors=dialog.querySelector('select')!;
-  dialog.querySelector<HTMLAnchorElement>('.apply')!.onclick=()=>{
+  checkout.querySelector('button')!.onclick=()=>{
+    const index=quantities.findIndex(q=>q>0);
+    if(index<0) return;
+    const name=colors.options[index].text;
+    const color=products[index].querySelector('i')!.style.getPropertyValue('--tone').trim();
+    carry({name,color});
+    quantities.fill(0);
+    updateCart();
+    receipt.hidden=false;
+    receipt.querySelector('p')!.textContent='Demo complete · Your character now carries a '+name+' bag.';
+    receipt.querySelector('a')!.focus();
+  };
+  receipt.querySelector('a')!.onclick=()=>dialog.close();
+  receipt.querySelector('button')!.onclick=()=>{
+    carry();
+    receipt.hidden=true;
+    dialog.querySelector<HTMLButtonElement>('[data-plus]')!.focus();
+  };
+  dialog.querySelector<HTMLAnchorElement>('a.apply:not([data-print-link])')!.onclick=()=>{
     const swatch=products[colors.selectedIndex].querySelector('i')!;
     customize({color:swatch.style.getPropertyValue('--tone').trim()});
     dialog.close();

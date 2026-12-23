@@ -1,6 +1,11 @@
 // Shared by the two lazy-loaded scenes for the lifetime of this page.
 export const studio = { booth:'Expo', color:'#185293', decor:'Clean', character:'Scout' };
 export const studioEvents = new EventTarget();
+export let souvenir: {name:string; color:string} | undefined;
+export function carry(item?: typeof souvenir) {
+  souvenir=item;
+  studioEvents.dispatchEvent(new Event('change'));
+}
 let previous:typeof studio | undefined;
 const presets = [
   {booth:'Market',color:'#287459',decor:'Plants',character:'Artist'},

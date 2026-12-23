@@ -1,7 +1,7 @@
 import { BoxGeometry, CapsuleGeometry, CircleGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, ConeGeometry, CylinderGeometry, MeshBasicMaterial, RingGeometry, Raycaster, Vector2, WebGLRenderer } from 'three';
 import type { BufferGeometry, Object3D } from 'three';
 
-import {studio} from './studio';
+import {studio,souvenir} from './studio';
 
 export const marker = {x:0,z:.55,radius:.65};
 export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, preview=false) {
@@ -117,8 +117,16 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     part(visitor,sphere,plum,side*.105,1.56,-.26,.025,.035,.025);
     return {leg,arm,side};
   });
+  const bag=new Group();
+  limbs[1].arm.add(bag);
+  bag.position.set(.2,-.8,0);
+  const paper=part(bag,cube,0xfedda1,0,0,0,.43,.46,.28);
+  for(const side of [-1,1]) part(bag,cube,plum,side*.09-.09,.3,0,.026,.18,.03);
+  part(bag,cube,plum,-.09,.39,0,.21,.03,.03);
   ring.visible=!preview;
   function customize() {
+    bag.visible=!!souvenir;
+    if(souvenir) paper.material.color.set(souvenir.color);
     frame.visible=studio.booth==='Expo';
     canopy.visible=!frame.visible;
     garden.visible=studio.decor==='Plants';
@@ -132,7 +140,7 @@ export function createBooth(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   }
   let previous='';
   function draw(x:number,z:number,yaw:number,stride:number,lift:number,orbit?:{angle:number; elevation:number}) {
-    const key=studio.booth+studio.color+studio.character+studio.decor;
+    const key=studio.booth+studio.color+studio.character+studio.decor+(souvenir?.color ?? '');
     if(key!==previous){ customize(); previous=key; }
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if (!w || !h) return;
