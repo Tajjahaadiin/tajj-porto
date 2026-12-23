@@ -1,8 +1,6 @@
 ---
 import '@fontsource-variable/space-grotesk/index.css';
-import '@fontsource/anton/latin-400.css';
-import '@fontsource/rubik-mono-one/latin-400.css';
-import '@fontsource/bowlby-one-sc/latin-400.css';
+import '@fontsource-variable/archivo/standard.css';
 import '../styles/global.css';
 // Deterministic torn edges, generated once at build time.
 const edge = Array.from({ length: 101 }, (_, i) => [i, (i * 73 % 11) / 3 + Math.sin(i * .38)]);
@@ -14,37 +12,28 @@ const contact = 'https://www.linkedin.com/in/tajjahaadiin/';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='yellow'/%3E%3Ctext y='23' font-size='20'%3E/%3E%3C/text%3E%3C/svg%3E" />
   <title>Tajjuddiin Auliya Ahaadiin — Software Engineer</title>
   <meta name="description" content="Software engineer working on web applications and interactive 3D experiences." />
 </head>
 <body>
   <div class="cover" style={{ "--tear": tear }}>
-    <div class="paper" aria-hidden="true"></div>
-  <header>
-    <strong>Software Engineer</strong>
-    <nav><a href="#work">Work</a><a href={contact}>LinkedIn ↗</a></nav>
-  </header>
-    <div class="pile">
-      <div class="mascot" aria-hidden="true">
-      <svg viewBox="0 0 400 460">
-        <g stroke="#131313" stroke-width="8" fill="none">
-          <path d="M170 250Q25 300 151 350L77 423M230 260Q390 317 264 348L329 400"/>
-          <path fill="#131313" d="M90 398q-85-35-80 13l78 27 16-25ZM310 395q57-71 76-12l-60 38Z"/>
-          <path fill="var(--acid)" d="M16 122 108 139 56 28 166 101 204 6 238 108 350 47 307 143 392 170 308 216 376 308 241 259 193 336 148 267 21 302 91 208Z"/>
-          <path fill="white" d="M72 179Q192 32 331 180Q195 310 72 179Z"/>
-          <circle cx="208" cy="177" r="60" fill="var(--pink)"/>
-          <ellipse cx="221" cy="171" rx="29" ry="47" fill="#131313"/>
-          <circle cx="235" cy="152" r="12" fill="white" stroke="none"/>
-        </g>
+    <canvas aria-hidden="true" hidden></canvas>
+    <header>
+      <strong>Tajjuddiin Auliya Ahaadiin</strong>
+      <nav><a href="#work">Work</a><a href={contact}>LinkedIn ↗</a></nav>
+    </header>
+    <div class="poster">
+      <h1><span>Software</span> <span>Engineer</span></h1>
+      <svg class="cursor" viewBox="0 0 133 160" aria-hidden="true">
+        <path d="M8 8h14v14h14v14h14v14h14v14h14v14h14v14h14v14H68l22 38-24 12-23-42-35 30Z" fill="white" stroke="black" stroke-width="7"/>
+        <path d="M18 39v78l23-22h32Z" fill="#ff53ad"/>
       </svg>
-      <canvas></canvas>
-      </div>
-      <div class="scraps" aria-hidden="true"><b>✸</b><em>✱</em><i>↯</i></div>
-      <h1><span>Tajjuddiin</span> <span>Auliya</span> <span>Ahaadiin</span></h1>
+      <div class="stamp" aria-hidden="true">&lt;/&gt;</div>
     </div>
     <div class="colophon">
       <p>I build <a href="#web">web systems</a> and <a href="#space">interactive 3D</a> experiences.</p>
-      <button hidden>↯ Remix <output>01</output></button>
+      <div class="controls"><button id="motion" hidden>Pause motion</button><button id="remix" hidden>↯ Remix</button></div>
     </div>
   </div>
   <script src="../print.ts"></script>
