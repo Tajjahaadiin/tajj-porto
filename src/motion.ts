@@ -1,7 +1,7 @@
 import './portal';
 
 const cover = document.querySelector<HTMLElement>('.cover')!;
-const canvas = document.querySelector('canvas')!;
+const canvas = cover.querySelector('canvas')!;
 const pause = document.querySelector<HTMLButtonElement>('#motion')!;
 const dock = document.querySelector<HTMLDetailsElement>('.dock')!;
 const phaseSeconds = 15;
