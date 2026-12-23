@@ -45,7 +45,7 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
   section { --ink:#291b35; --paper:#fff9ed; color:var(--ink); background:#f6efe0; padding-bottom:clamp(4rem,9vw,9rem); }
   header {position:relative;isolation:isolate;min-height:clamp(520px,48vw,760px);display:grid;align-items:center}
   .scene,.scene::after {position:absolute;inset:0;overflow:hidden;z-index:-1}
-  .office {position:absolute;inset:-5%;width:110%;height:110%;max-width:none;object-fit:cover;object-position:62% 50%}
+  .office {position:absolute;inset:-14% -8%;width:116%;height:128%;max-width:none;object-fit:cover;object-position:62% 50%}
   .scene::after {content:'';z-index:0;background:linear-gradient(0deg,#f6efe0,transparent 22%),linear-gradient(90deg,#f6efe0 3%,#f6efe0ed 31%,#f6efe0bf 43%,transparent 68%)}
   .lead,article {width:min(88%,1160px);margin-inline:auto}
   .lead {padding:4rem 0 7rem}
@@ -96,24 +96,27 @@ const stages = ['Submitted', 'People Ops', 'Finance', 'Record'];
     button {padding:.5rem .8rem}
   }
   @media(prefers-reduced-motion:no-preference){
-    :global(html:not(.reading) body:not(:has(.cover.paused))) .office {translate:calc(var(--dx,0px)*var(--depth)) calc(var(--dy,0px)*var(--depth));transition:translate .32s ease-out}
-    .office:nth-child(1){--depth:-.25}
-    .office:nth-child(2){--depth:.4}
-    .office:nth-child(3){--depth:1}
+    :global(html:not(.reading) body:not(:has(.cover.paused))) .office {translate:calc(var(--dx,0px)*var(--depth)) calc(var(--dy,0px)*var(--depth));transition:translate .15s ease-out}
+    .office:nth-child(1){--depth:1}
+    .office:nth-child(2){--depth:.25}
+    .office:nth-child(3){--depth:-.6}
   }
 </style>
 <script>
   const section = document.querySelector<HTMLElement>('#web')!;
   const header = section.querySelector('header')!;
+  const scene = header.querySelector<HTMLElement>('.scene')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let x = 0, y = 0, frame = 0;
   function update() {
     frame = 0;
     const rect = header.getBoundingClientRect();
     if (reduce.matches || rect.bottom < 0 || rect.top > innerHeight) return;
-    const progress = (innerHeight - rect.top) / (innerHeight + rect.height);
-    header.style.setProperty('--dx', x * Math.min(12,rect.width*.025) + 'px');
-    header.style.setProperty('--dy', ((progress-.5)*12 + y*4) + 'px');
+    // Keep the shift inside the crop, even at the pointer extremes.
+    const limit = scene.clientHeight * .09;
+    const travel = Math.max(-limit, Math.min(limit, -rect.top * .085));
+    header.style.setProperty('--dx', x * Math.min(32, rect.width * .055) + 'px');
+    header.style.setProperty('--dy', (travel + y * Math.min(14, scene.clientHeight * .04)) + 'px');
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(update); }
   header.onpointermove = event => {
