@@ -1,0 +1,13 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite site",
+    "build": "vite build site --outDir ../dist --emptyOutDir",
+    "preview": "vite preview site --outDir ../dist"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
